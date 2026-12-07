@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://concrete-calculator.vercel.app/sitemap.xml
