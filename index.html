@@ -424,7 +424,7 @@
       <li id="needWeight" style="display:none"><strong>Getting it home:</strong> 16 × 80 lb bags weigh 1,280 lb — check your vehicle's payload before loading, split it over two trips, or have the store deliver.</li>
       <li id="needJoints"><strong>Control joints:</strong> cut joints every 8–12 ft (about every 2.5–3.5 m) so the slab cracks at the joints, not across the middle.</li>
       <li><strong>Slope and drainage:</strong> slope the slab slightly away from the house (about 1–2%) so water runs off instead of pooling.</li>
-      <li><strong>Frost depth:</strong> in freezing climates, footings must go below the local frost depth — check your local building code for the depth.</li>
+      <li id="needFrost" style="display:none"><strong>Frost depth:</strong> in freezing climates, footings must go below the local frost depth — check your local building code for the depth.</li>
     </ul>
   </div>
 </div>
@@ -520,6 +520,11 @@ function psiOrder(t, freeze){
   return '3,000 PSI (21 MPa)';
 }
 function ptypeName(t){ return t === 'other project' ? 'project' : t; }
+function aAnDims(d){
+  // The size is read aloud: 8 ("eight"), 11 ("eleven") and 18 ("eighteen")
+  // start with a vowel sound, so they take "an" — "for an 8 × 10 ft shed base".
+  return /^(8|11(?![0-9])|18(?![0-9]))/.test(d) ? 'an ' : 'a ';
+}
 function updateThkWarn(){
   // Warns whenever a job is thinner than the local standard, in either
   // fill order — never rewrites the thickness the user typed.
@@ -682,7 +687,10 @@ function calc(fromButton){
   const bag60 = Math.ceil(cuft / 0.45);
   const bag40 = Math.ceil(cuft / 0.3);
   const buy80 = bag80 + 1, buy60 = bag60 + 1, buy40 = bag40 + 1;
-  const bag20need = Math.ceil(cum / 0.009);
+  // Round the with-waste cubic meters to 2 decimals before the 20 kg bag
+  // count, same as the exact-volume rounding above: 0.792 m³ arrives as
+  // 0.79202 through the cu ft conversion, and 88.002 bags rounds up to 89.
+  const bag20need = Math.ceil((Math.round(cum * 100) / 100) / 0.009);
   const buy20 = bag20need + 1;
   el('bag80').textContent = buy80;
   el('bag60').textContent = buy60;
@@ -844,15 +852,15 @@ function calc(fromButton){
   el('strengthLine').textContent = sTxt;
   const airNote = ' It must say air-entrained on the bag — if the bags on the shelf don\'t say that, ask the store.';
   if (units === 'm'){
-    el('callBagLine').textContent = 'Bags: "I need ' + buy20 + ' × 20 kg bags of concrete mix for a ' + dimsTxt + ' ' + ptypeName(ptype) + ', ' + thkTxt + ' thick — that\'s ' + bag20need + ' bags plus 1 spare."';
+    el('callBagLine').textContent = 'Bags: "I need ' + buy20 + ' × 20 kg bags of concrete mix for ' + aAnDims(dimsTxt) + dimsTxt + ' ' + ptypeName(ptype) + ', ' + thkTxt + ' thick — that\'s ' + bag20need + ' bags plus 1 spare."';
     el('callBagStrength').textContent = 'Strength: check the grade on the bag — for this job you need ' + metricGrade(ptype) + '.' + (freeze ? airNote : '');
   } else {
-    el('callBagLine').textContent = 'Bags: "I need ' + buy80 + ' × 80 lb bags of concrete mix for a ' + dimsTxt + ' ' + ptypeName(ptype) + ', ' + thkTxt + ' thick — that\'s ' + bag80 + ' bags plus 1 spare."';
+    el('callBagLine').textContent = 'Bags: "I need ' + buy80 + ' × 80 lb bags of concrete mix for ' + aAnDims(dimsTxt) + dimsTxt + ' ' + ptypeName(ptype) + ', ' + thkTxt + ' thick — that\'s ' + bag80 + ' bags plus 1 spare."';
     el('callBagStrength').textContent = 'Strength: check the strength on the bag — bagged 80 lb mix is rated 4,000 PSI (27.6 MPa) at 28 days, inside the usual 3,000–4,000 PSI range.' + (freeze ? airNote : '');
   }
   el('callTruckQty').textContent = units === 'm'
-    ? 'Quantity: "I need ' + orderM3.toFixed(2) + ' cubic meters of ready-mix for a ' + dimsTxt + ' ' + ptypeName(ptype) + ', ' + thkTxt + ' thick."'
-    : 'Quantity: "I need ' + orderYd.toFixed(2) + ' cubic yards of ready-mix for a ' + dimsTxt + ' ' + ptypeName(ptype) + ', ' + thkTxt + ' thick."';
+    ? 'Quantity: "I need ' + orderM3.toFixed(2) + ' cubic meters of ready-mix for ' + aAnDims(dimsTxt) + dimsTxt + ' ' + ptypeName(ptype) + ', ' + thkTxt + ' thick."'
+    : 'Quantity: "I need ' + orderYd.toFixed(2) + ' cubic yards of ready-mix for ' + aAnDims(dimsTxt) + dimsTxt + ' ' + ptypeName(ptype) + ', ' + thkTxt + ' thick."';
   el('callTruckStrength').textContent = po
     ? 'Strength: "Please give me ' + po + ' concrete."'
     : (units === 'm'
@@ -942,6 +950,7 @@ function calc(fromButton){
   el('needJoints').innerHTML = '<strong>Control joints:</strong> ' + jointText;
   el('needWater').style.display = bagsRoute ? 'block' : 'none';
   el('needWeight').style.display = 'block';
+  el('needFrost').style.display = freeze ? 'block' : 'none';
   // Getting it home: the bag weight is the site's own computed number. A
   // load over 1,000 lb (450 kg) is more than a car can carry, so it needs
   // a truck or trailer, or several trips; a lighter load keeps the old
@@ -989,10 +998,10 @@ function bagText(){
   let t;
   if (units === 'm'){
     const g = (L.ptype==='driveway'||L.ptype==='garage floor') ? 'N25 (25 MPa)' : 'N20 (20 MPa)';
-    t = 'Buy ' + L.buy20 + ' x 20 kg bags of concrete mix (' + (L.buy20 * 20).toLocaleString('en-US') + ' kg total — ' + L.bag20need + ' bags + 1 spare) for a ' + L.dimsTxt + ' ' + ptypeName(L.ptype) + ', ' + L.thkTxt + ' thick. Check the grade on the bag — for this job you need ' + g + '.' + (L.freeze ? ' The bag must say air-entrained — if the bags on the shelf don\'t say that, ask the store.' : '');
+    t = 'Buy ' + L.buy20 + ' x 20 kg bags of concrete mix (' + (L.buy20 * 20).toLocaleString('en-US') + ' kg total — ' + L.bag20need + ' bags + 1 spare) for ' + aAnDims(L.dimsTxt) + L.dimsTxt + ' ' + ptypeName(L.ptype) + ', ' + L.thkTxt + ' thick. Check the grade on the bag — for this job you need ' + g + '.' + (L.freeze ? ' The bag must say air-entrained — if the bags on the shelf don\'t say that, ask the store.' : '');
     if (L.bp20 > 0) t += ' Bagged total about $' + m0(L.buy20 * L.bp20) + ' (in the currency you entered) at $' + L.bp20.toFixed(2) + ' per 20 kg bag, before tax and delivery.';
   } else {
-    t = 'Buy ' + L.buy80 + ' x 80 lb bags of concrete mix (' + (L.buy80 * 80).toLocaleString('en-US') + ' lb total — ' + L.bag80 + ' bags + 1 spare) for a ' + L.dimsTxt + ' ' + ptypeName(L.ptype) + ', ' + L.thkTxt + ' thick. Bagged 80 lb mix is rated 4,000 PSI (27.6 MPa) at 28 days, inside the usual 3,000–4,000 PSI range — check the bag.' + (L.freeze ? ' The bag must say air-entrained — if the bags on the shelf don\'t say that, ask the store.' : '');
+    t = 'Buy ' + L.buy80 + ' x 80 lb bags of concrete mix (' + (L.buy80 * 80).toLocaleString('en-US') + ' lb total — ' + L.bag80 + ' bags + 1 spare) for ' + aAnDims(L.dimsTxt) + L.dimsTxt + ' ' + ptypeName(L.ptype) + ', ' + L.thkTxt + ' thick. Bagged 80 lb mix is rated 4,000 PSI (27.6 MPa) at 28 days, inside the usual 3,000–4,000 PSI range — check the bag.' + (L.freeze ? ' The bag must say air-entrained — if the bags on the shelf don\'t say that, ask the store.' : '');
     if (L.bp > 0) t += ' Bagged total about $' + m0(L.buy80 * L.bp) + (L.bpDef ? ' USD' : '') + ' at $' + L.bp.toFixed(2) + (L.bpDef ? ' USD' : '') + ' per bag' + (L.bpDef ? '' : ' (in the currency you entered)') + ', before tax and delivery.';
   }
   if (L.hot) t += ' Hot weather: ask for an early-morning pour (6–9 AM), a retarder and a curing compound — keep the mix below 95°F (35°C) — and keep the surface damp or covered for at least 7 days.';
@@ -1005,10 +1014,10 @@ function truckText(){
   const po = psiOrder(L.ptype, L.freeze);
   let t;
   if (units === 'm'){
-    t = 'Order ' + L.orderM3.toFixed(2) + ' m³ (' + (L.orderM3 / 0.764555).toFixed(2) + ' cu yd) of ready-mix concrete for a ' + L.dimsTxt + ' ' + ptypeName(L.ptype) + ', ' + L.thkTxt + ' thick — ' + (po ? po : 'strength as advised by the supplier') + '.';
+    t = 'Order ' + L.orderM3.toFixed(2) + ' m³ (' + (L.orderM3 / 0.764555).toFixed(2) + ' cu yd) of ready-mix concrete for ' + aAnDims(L.dimsTxt) + L.dimsTxt + ' ' + ptypeName(L.ptype) + ', ' + L.thkTxt + ' thick — ' + (po ? po : 'strength as advised by the supplier') + '.';
     if (L.p > 0) t += ' Estimated material cost about $' + m0(L.orderM3 * L.p) + (L.pIsDef ? ' USD' : '') + ' at $' + L.p.toFixed(2) + (L.pIsDef ? ' USD' : '') + ' per m³, before delivery and tax.' + (L.pIsDef ? '' : ' (In the currency you entered.)');
   } else {
-    t = 'Order ' + L.orderYd.toFixed(2) + ' cu yd (' + L.orderM3fromYd + ' m³) of ready-mix concrete for a ' + L.dimsTxt + ' ' + ptypeName(L.ptype) + ', ' + L.thkTxt + ' thick — ' + (po ? po : 'strength as advised by the supplier') + '.';
+    t = 'Order ' + L.orderYd.toFixed(2) + ' cu yd (' + L.orderM3fromYd + ' m³) of ready-mix concrete for ' + aAnDims(L.dimsTxt) + L.dimsTxt + ' ' + ptypeName(L.ptype) + ', ' + L.thkTxt + ' thick — ' + (po ? po : 'strength as advised by the supplier') + '.';
     if (L.p > 0) t += ' Estimated material cost about $' + m0(L.orderYd * L.p) + (L.pIsDef ? ' USD' : '') + ' at $' + L.p.toFixed(2) + (L.pIsDef ? ' USD' : '') + ' per cu yd, before delivery and tax.' + (L.pIsDef ? '' : ' (In the currency you entered.)');
   }
   if (L.hot) t += ' Hot weather: ask for an early-morning pour (6–9 AM), a retarder and a curing compound — keep the mix below 95°F (35°C) — and keep the surface damp or covered for at least 7 days.';
