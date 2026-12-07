@@ -250,8 +250,9 @@
       </div>
       <p class="thkwarn" id="thkWarn"></p>
       <p class="note" style="margin-top:6px">The default $150 is a rough US reference price for ready-mix (2026) — prices vary a lot by area. Use the quote your supplier gives you.</p>
-      <div style="margin-top:12px"><label class="field" for="bagPrice">Price per 80 lb bag ($) — optional</label><input id="bagPrice" type="number" min="0" step="any" placeholder="store price"><p class="note" style="margin-top:6px">Bagged total = bags × bag price. Leave blank if you don't know it yet — fill in the shelf price at the store.</p></div>
+      <div style="margin-top:12px"><label class="field" for="bagPrice">Price per 80 lb bag ($) — optional</label><input id="bagPrice" type="number" min="0" step="any" value="6.47"><p class="note" style="margin-top:6px">Bagged total = bags × bag price. Default $6.47 is the Home Depot shelf price for a Quikrete 80 lb bag (checked Nov 2026; most stores $6–$7) — change it to your store's shelf price.</p></div>
       <label class="check"><input id="waste" type="checkbox" checked> Add 10% extra for waste and uneven ground</label>
+      <label class="check"><input id="freeze" type="checkbox"> It freezes in winter where I live</label>
       <button class="btn" type="button" onclick="calc()">Calculate concrete</button>
     </div>
   </div>
@@ -261,13 +262,15 @@
       <p class="panel-head"><span class="n">02 /</span> Result — Takeoff Sheet</p>
       <p class="panel-sub">Cubic yards, bags, and cost for the pour.</p>
       <div class="results" id="results">
-        <div class="order" id="orderHero">Suggested order: <b><span id="orderYd">–</span> cu yd</b><span id="orderNote"></span></div>
+        <div class="order" id="orderHero">Suggested order: <b><span id="orderYd">–</span> cu yd</b> <span id="orderM3" style="color:var(--steel);font-size:15px"></span><span id="orderNote"></span></div>
         <div class="order" id="bagHero" style="display:none">Buy <b><span id="bagHeroCount">–</span> × 80 lb bags</b><span id="bagHeroNote"></span></div>
         <p class="note" id="orderSub" style="display:none"></p>
-        <p style="margin:18px 0 0;color:var(--steel)">Exact volume</p>
+        <p style="margin:18px 0 0;color:var(--steel)">Exact volume (before waste)</p>
         <div class="big"><span id="yd">–</span> <small>cubic yards</small></div>
         <div style="color:var(--steel)"><span id="cuft">–</span> cubic feet &nbsp;·&nbsp; <span id="cum">–</span> cubic meters</div>
+        <div id="wasteLine" style="color:var(--steel);margin-top:6px"></div>
         <div class="truck" id="truckTip" style="display:none"></div>
+        <p class="note" id="bagCompare" style="display:none"></p>
         <div id="bagSection">
         <p class="note" style="margin-top:16px">Bag counts — only for small jobs under 1 cu yd:</p>
         <div class="res-grid">
@@ -276,10 +279,11 @@
           <div class="res-box"><div class="n" id="bag40">–</div><div class="t">40 lb bags<br>(0.3 cu ft each)</div></div>
         </div>
         <p class="note" id="bagRecNote"></p>
+        <p class="note" id="bag20kg" style="display:none"></p>
         </div>
         <div class="cost" id="cost"></div>
         <p class="note" id="costExcl" style="display:none"></p>
-        <div class="cold" id="coldNote" style="display:none"><strong>Cold winters where you are?</strong> Order <strong>4,000 PSI air-entrained concrete</strong> (about 5–7% air) — it resists freeze-thaw and deicer salt. Don't pour when the air is below 40°F unless your supplier plans cold-weather protection, and keep the slab from freezing for at least 7 days after the pour. Don't put deicer salt on it in its first winter.</div>
+        <div class="cold" id="coldNote" style="display:none"><strong>Cold winters where you are?</strong> Order <strong>4,000 PSI (28 MPa) air-entrained concrete</strong> (about 5–7% air) — it resists freeze-thaw and deicer salt. Don't pour when the air is below 40°F unless your supplier plans cold-weather protection, and keep the slab from freezing for at least 7 days after the pour. Don't put deicer salt on it in its first winter.</div>
         <p class="note">Bag counts are rounded up — you can't buy part of a bag. Ready-mix is sold by the cubic yard in 0.25 cu yd increments (usually a 1 cu yd minimum); bagged concrete is for small jobs.</p>
         <button class="copybtn" type="button" id="copyBtn" onclick="copyOrder()">Copy order details</button>
         <p class="note" id="copyPreview" style="margin-top:8px"></p>
@@ -296,18 +300,19 @@
     <div id="callBags">
       <p><strong>Buying bags at the store, say this:</strong></p>
       <ul>
-        <li><strong>Bags:</strong> "I need <span id="callBag80">–</span> × 80 lb bags of concrete mix for a <span class="callType">patio</span>, <span id="callThk">–</span> thick — plus one extra bag spare."</li>
-        <li><strong>Strength:</strong> "What strength (PSI) do you recommend for a <span class="callType">patio</span> here?" <span class="psiGuide">Patios, walkways and shed bases are usually 3,000–4,000 PSI — ask the store what's right for your area.</span></li>
+        <li id="callBagLine"><strong>Bags:</strong> "I need 16 × 80 lb bags of concrete mix."</li>
+        <li id="callBagStrength"><strong>Strength:</strong> Check the strength on the bag — Quikrete's standard 80 lb mix is rated 4,000 PSI (27.6 MPa) at 28 days.</li>
         <li><strong>Brand:</strong> "Which brand do you carry, and does it need anything added — or just water?"</li>
       </ul>
     </div>
     <div id="callTruck" style="display:none">
       <p><strong>When you call the ready-mix supplier, say this:</strong></p>
       <ul>
-        <li><strong>Quantity:</strong> "I need <span id="callQty">–</span> cubic yards of ready-mix for a <span id="callDims">–</span> <span class="callType">patio</span>, <span id="callThkTruck">–</span> thick."</li>
-        <li><strong>Strength:</strong> "What strength (PSI) do you recommend for a <span class="callType">patio</span> here?" <span class="psiGuide">Patios, walkways and shed bases are usually 3,000–4,000 PSI — ask your supplier what's right for your area.</span></li>
-        <li><strong>If it freezes where you live:</strong> "Is this an air-entrained mix, about 5–7% air? And what cold-weather protection do I need if the air is below 40°F?"</li>
+        <li id="callTruckQty"><strong>Quantity:</strong> "I need 4.25 cubic yards of ready-mix."</li>
+        <li id="callTruckStrength"><strong>Strength:</strong> "Please give me 4,000 PSI concrete."</li>
+        <li id="callTruckFreeze" style="display:none"><strong>If it freezes where you live:</strong> "Is this an air-entrained mix, about 5–7% air? And what cold-weather protection do I need if the air is below 40°F?"</li>
         <li><strong>Minimums and fees:</strong> "What's your minimum order, and is there a short-load fee? What does delivery cost?"</li>
+        <li><strong>If they suggest a different strength:</strong> ask why — the strength should match the job, not whichever truck is free that day.</li>
       </ul>
     </div>
 
@@ -317,18 +322,19 @@
       <li><strong>Rectangular slab:</strong> length × width × thickness, all in feet, gives cubic feet. Divide by 27 for cubic yards.</li>
       <li><strong>Round slab:</strong> 3.14 × radius × radius × thickness.</li>
       <li><strong>Bags:</strong> cubic feet ÷ yield per bag (80 lb = 0.6 cu ft, 60 lb = 0.45 cu ft, 40 lb = 0.3 cu ft), rounded up.</li>
+      <li><strong>Waste:</strong> exact volume × 1.10 = volume with waste. The bag count and the suggested order are calculated from the with-waste volume, not the exact volume.</li>
     </ul>
 
     <h3>Common slab sizes</h3>
     <table class="blueprint-table">
       <tr><th>Project</th><th>Size</th><th>Thickness</th><th>Concrete needed</th></tr>
-      <tr><td>Small patio</td><td class="num">10 × 10 ft</td><td class="num">4 in</td><td class="num">1.36 cu yd (62 × 80 lb bags)</td></tr>
+      <tr><td>Small patio</td><td class="num">10 × 10 ft</td><td class="num">4 in</td><td class="num">1.36 cu yd — order ready-mix</td></tr>
       <tr><td>Walkway</td><td class="num">3 × 20 ft</td><td class="num">4 in</td><td class="num">0.81 cu yd (37 × 80 lb bags)</td></tr>
       <tr><td>Driveway (1 car)</td><td class="num">10 × 20 ft</td><td class="num">5 in</td><td class="num">3.40 cu yd — order ready-mix</td></tr>
-      <tr><td>Shed base</td><td class="num">8 × 10 ft</td><td class="num">4 in</td><td class="num">1.09 cu yd (49 × 80 lb bags)</td></tr>
+      <tr><td>Shed base</td><td class="num">8 × 10 ft</td><td class="num">4 in</td><td class="num">1.09 cu yd — order ready-mix</td></tr>
       <tr><td>Small shed base</td><td class="num">4 × 6 ft</td><td class="num">4 in</td><td class="num">0.33 cu yd (15 × 80 lb bags)</td></tr>
     </table>
-    <p class="note">Table figures include the 10% waste allowance — the same basis the calculator uses. Bag counts are rounded up.</p>
+    <p class="note">Table figures include the 10% waste allowance — the same basis the calculator uses. Bag counts are the bags the volume needs — buy one extra bag spare on top. Over 1 cu yd, order ready-mix instead of bags.</p>
 
     <h2 id="faq">Frequently asked questions</h2>
     <div class="faq">
@@ -338,28 +344,38 @@
       <details><summary>How much waste should I add?</summary><p>Add 10 percent extra. Uneven ground, spillage and form overruns are normal, and running short mid-pour is worse than having a little left over.</p></details>
       <details><summary>How do I calculate concrete for a round slab?</summary><p>Volume = 3.14 × radius × radius × thickness. Use the round-slab tab above — enter the diameter and thickness and it does the math.</p></details>
       <details><summary>How long does concrete take to cure?</summary><p>You can usually walk on it after 24 to 48 hours, but it reaches full strength in about 28 days. Keep it damp for the first week for the strongest result.</p></details>
-      <details><summary>What if it freezes where I live?</summary><p>Order 4,000 PSI air-entrained concrete (about 5–7% air) — it resists freeze-thaw and deicer salt. Don't pour when the air is below 40°F unless your supplier plans cold-weather protection, and keep the slab from freezing for at least 7 days after the pour. Don't put deicer salt on it in its first winter.</p></details>
+      <details id="faqFreeze"><summary>What if it freezes where I live?</summary><p>Order 4,000 PSI air-entrained concrete (about 5–7% air) — it resists freeze-thaw and deicer salt. Don't pour when the air is below 40°F unless your supplier plans cold-weather protection, and keep the slab from freezing for at least 7 days after the pour. Don't put deicer salt on it in its first winter.</p></details>
     </div>
 
     <h2 id="materials">Materials</h2>
     <div id="matBags">
       <p><strong>Bagged shopping list — take this to the store:</strong></p>
       <ul>
-        <li><strong>Bags:</strong> <span id="matBag80">–</span> × 80 lb bags of concrete mix (plus 1 extra bag spare).</li>
-        <li><strong>Strength:</strong> ask the store what PSI to use for your project — <span class="psiGuide">patios, walkways and shed bases are usually 3,000–4,000 PSI.</span></li>
-        <li><strong>Water:</strong> follow the mixing instructions on the bag — add water a little at a time until it holds its shape.</li>
+        <li id="matBagLine"><strong>Bags:</strong> 16 × 80 lb bags of concrete mix (15 bags + 1 spare).</li>
+        <li><strong>Strength:</strong> check the strength printed on the bag — Quikrete's standard 80 lb mix is rated 4,000 PSI (27.6 MPa) at 28 days.</li>
+        <li><strong>Water:</strong> about 3 quarts (2.8 L) of water per 80 lb bag to start, up to about 4.5 quarts total — follow the bag; too much water weakens the mix.</li>
         <li><strong>Tools:</strong> wheelbarrow, hoe or shovel, and a mixing tub. For more than a few bags, rent a small mixer — your back will thank you.</li>
       </ul>
     </div>
     <div id="matTruck" style="display:none">
       <p>Ready-mix suppliers and bagged concrete are sold by local building-supply stores. Compare the per-yard price from two or three local suppliers before you order — delivery fees vary a lot by distance.</p>
     </div>
+
+    <h2 id="alsoneed">What else you need</h2>
+    <ul>
+      <li><strong>Gravel base:</strong> a compacted gravel base under the slab, typically 4 in deep — it drains water and stops the slab cracking as the ground moves.</li>
+      <li><strong>Formwork:</strong> timber boards staked around the edges to hold the wet concrete to shape, removed once it sets.</li>
+      <li><strong>Reinforcement:</strong> steel mesh or rebar for driveways and large slabs — ask your supplier what fits the load.</li>
+      <li><strong>Water:</strong> about 3 quarts (2.8 L) per 80 lb bag to start, up to about 4.5 quarts total. Too much water weakens the mix — follow the bag.</li>
+      <li id="needWeight"><strong>Getting it home:</strong> 16 × 80 lb bags weigh 1,280 lb — check your vehicle's payload before loading, split it over two trips, or have the store deliver.</li>
+    </ul>
   </div>
 </div>
 
 <footer>
   <p id="footBags">Free tool. Figures are estimates for planning — buy by the bag count at the store. Prices vary by region and change over time; update the price fields above for a current estimate.</p>
   <p id="footTruck" style="display:none">Free tool. Figures are estimates for planning — confirm the final order quantity with your supplier. Prices vary by region and change over time; update the price field above for a current estimate.</p>
+  <p>Last updated 7 Dec 2026. Strength figures follow the QUIKRETE Concrete Mix data sheet (4,000 PSI at 28 days). Bag price checked against the <a href="https://www.homedepot.com/p/Quikrete-80-lb-Concrete-Mix-110180/100318511">Home Depot listing for Quikrete 80 lb Concrete Mix</a>, Nov 2026.</p>
 </footer>
 </div>
 <script>
@@ -373,6 +389,7 @@ function setShape(s){
   document.getElementById('results').classList.remove('show');
 }
 function setUnits(u){
+  const from = units;
   units = u;
   const lu = u==='ft' ? '(ft)' : '(m)';
   const tu = u==='ft' ? '(in)' : '(cm)';
@@ -380,78 +397,86 @@ function setUnits(u){
   document.getElementById('widUnit').textContent = lu;
   document.getElementById('diaUnit').textContent = lu;
   document.getElementById('thkUnit').textContent = tu;
-  if (u==='m'){
-    document.getElementById('len').value = 3; document.getElementById('wid').value = 3;
-    document.getElementById('dia').value = 3; document.getElementById('thk').value = 10;
-  } else {
-    document.getElementById('len').value = 10; document.getElementById('wid').value = 10;
-    document.getElementById('dia').value = 10; document.getElementById('thk').value = 4;
+  const conv = (id, f)=>{ const el = document.getElementById(id); const n = parseFloat(el.value); if (isFinite(n)) el.value = +(n * f).toFixed(2); };
+  if (from !== u){
+    if (u==='m'){
+      conv('len', 0.3048); conv('wid', 0.3048); conv('dia', 0.3048); conv('thk', 2.54);
+    } else {
+      conv('len', 3.28084); conv('wid', 3.28084); conv('dia', 3.28084); conv('thk', 0.393701);
+    }
   }
-  document.getElementById('results').classList.remove('show');
+  if (document.getElementById('results').classList.contains('show')) calc();
 }
 function num(id){ const v = parseFloat(document.getElementById(id).value); return isFinite(v) && v > 0 ? v : 0; }
-function psiText(t){
-  if (t === 'driveway') return 'Driveways are usually 4,000–4,500 PSI with air entrainment (about 5–7% air) in freeze-thaw areas — ask your supplier what\'s right for your area.';
-  if (t === 'footing' || t === 'other project') return 'Ask your supplier what strength (PSI) fits this job — it depends on the load and whether it freezes where you live.';
-  return 'Patios, walkways and shed bases are usually 3,000–4,000 PSI — ask your supplier what\'s right for your area.';
+let last = {};
+function psiOrder(t, freeze){
+  if (t === 'driveway') return freeze ? '4,000 PSI air-entrained (about 5–7% air)' : '4,000 PSI';
+  if (t === 'footing' || t === 'other project') return null;
+  return '3,000–4,000 PSI (21–28 MPa)';
 }
 function calc(){
-  let cuft = 0;
+  let exactCuft = 0;
   if (shape === 'rect'){
     if (units === 'ft'){
-      cuft = num('len') * num('wid') * (num('thk') / 12);
+      exactCuft = num('len') * num('wid') * (num('thk') / 12);
     } else {
-      cuft = num('len') * num('wid') * (num('thk') / 100) * 35.3147;
+      exactCuft = num('len') * num('wid') * (num('thk') / 100) * 35.3147;
     }
   } else {
     if (units === 'ft'){
       const r = num('dia') / 2;
-      cuft = Math.PI * r * r * (num('thk') / 12);
+      exactCuft = Math.PI * r * r * (num('thk') / 12);
     } else {
       const r = num('dia') / 2;
-      cuft = Math.PI * r * r * (num('thk') / 100) * 35.3147;
+      exactCuft = Math.PI * r * r * (num('thk') / 100) * 35.3147;
     }
   }
-  if (cuft <= 0){ alert('Please enter measurements greater than zero.'); return; }
-  if (document.getElementById('waste').checked) cuft *= 1.10;
+  if (exactCuft <= 0){ alert('Please enter measurements greater than zero.'); return; }
+  const wasteOn = document.getElementById('waste').checked;
+  const freeze = document.getElementById('freeze').checked;
+  const cuft = wasteOn ? exactCuft * 1.10 : exactCuft;
+  const exactYd = exactCuft / 27;
   const yd = cuft / 27;
+  const exactCum = exactCuft * 0.0283168;
   const cum = cuft * 0.0283168;
   const orderYd = Math.ceil(yd / 0.25) * 0.25;
-  const wasteOn = document.getElementById('waste').checked;
-  document.getElementById('yd').textContent = yd.toFixed(2);
-  document.getElementById('cuft').textContent = cuft.toFixed(1);
-  document.getElementById('cum').textContent = cum.toFixed(2);
+  const orderM3 = (orderYd * 0.764555).toFixed(2);
+  document.getElementById('yd').textContent = exactYd.toFixed(2);
+  document.getElementById('cuft').textContent = exactCuft.toFixed(1);
+  document.getElementById('cum').textContent = exactCum.toFixed(2);
+  document.getElementById('wasteLine').textContent = wasteOn
+    ? 'With 10% waste: ' + cuft.toFixed(1) + ' cu ft / ' + yd.toFixed(2) + ' cu yd (' + cum.toFixed(2) + ' m³) — bags and the order are calculated from this.'
+    : 'Waste box is off — the numbers above are the exact volume with no allowance. Add 10% if your ground is uneven.';
   document.getElementById('orderYd').textContent = orderYd.toFixed(2);
+  document.getElementById('orderM3').textContent = '(' + orderM3 + ' m³)';
   document.getElementById('orderNote').textContent = wasteOn
     ? ' (includes 10% waste, rounded up to the nearest 0.25 cu yd — suppliers usually bill in 0.25 cu yd steps)'
     : ' (no waste added — check the 10% waste box above, then round up to the nearest 0.25 cu yd)';
-  document.getElementById('callQty').textContent = orderYd.toFixed(2);
   const bag80 = Math.ceil(cuft / 0.6);
   const bag60 = Math.ceil(cuft / 0.45);
   const bag40 = Math.ceil(cuft / 0.3);
+  const buy80 = bag80 + 1;
   document.getElementById('bag80').textContent = bag80;
   document.getElementById('bag60').textContent = bag60;
   document.getElementById('bag40').textContent = bag40;
   const bagsRoute = yd <= 1;
   const ptype = document.getElementById('ptype').value;
   const thkTxt = num('thk') + ' ' + (units === 'ft' ? 'in' : 'cm');
-  document.querySelectorAll('.callType').forEach(el => { el.textContent = ptype; });
-  document.querySelectorAll('.psiGuide').forEach(el => { el.textContent = psiText(ptype); });
-  document.getElementById('callThk').textContent = thkTxt;
-  document.getElementById('callThkTruck').textContent = thkTxt;
-  document.getElementById('callDims').textContent = shape === 'rect'
+  const dimsTxt = shape === 'rect'
     ? num('len') + ' × ' + num('wid') + ' ' + (units === 'ft' ? 'ft' : 'm')
     : num('dia') + ' ' + (units === 'ft' ? 'ft' : 'm') + ' diameter';
   const thkWarn = document.getElementById('thkWarn');
   if (ptype === 'driveway' && (units === 'ft' ? num('thk') < 5 : num('thk') < 13)){
     thkWarn.style.display = 'block';
     thkWarn.textContent = 'Driveways that carry vehicles are usually 5–6 in thick — ' + thkTxt + ' is too thin.';
+  } else if (units === 'm' && num('thk') > 30){
+    thkWarn.style.display = 'block';
+    thkWarn.textContent = 'Thickness is in centimeters — ' + num('thk') + ' cm is ' + (num('thk') / 100).toFixed(2) + ' m thick. Did you mean millimeters? Enter 10 for 10 cm (100 mm).';
   } else {
     thkWarn.style.display = 'none';
   }
-  document.getElementById('callBag80').textContent = bag80;
-  document.getElementById('bagHeroCount').textContent = bag80;
-  document.getElementById('bagHeroNote').textContent = ' — ' + (bag80 * 80).toLocaleString('en-US') + ' lb total. Buy 1 extra bag spare.';
+  document.getElementById('bagHeroCount').textContent = buy80;
+  document.getElementById('bagHeroNote').textContent = ' — ' + (buy80 * 80).toLocaleString('en-US') + ' lb total (' + bag80 + ' bags + 1 spare).';
   document.getElementById('bagHero').style.display = bagsRoute ? 'block' : 'none';
   document.getElementById('orderHero').style.display = bagsRoute ? 'none' : 'block';
   const orderSub = document.getElementById('orderSub');
@@ -461,26 +486,37 @@ function calc(){
   } else {
     orderSub.style.display = 'none';
   }
-  document.getElementById('bagRecNote').textContent = '80 lb bags are the default pick — fewest bags to carry. ' + bag80 + ' × 80 lb = ' + (bag80 * 80).toLocaleString('en-US') + ' lb total. Buy 1 extra bag spare: running short mid-pour is worse than having one bag left over.';
+  document.getElementById('bagRecNote').textContent = '80 lb bags are the default pick — fewest bags to carry. ' + buy80 + ' × 80 lb = ' + (buy80 * 80).toLocaleString('en-US') + ' lb total, including 1 spare bag: running short mid-pour is worse than having one bag left over.';
+  const bag20 = document.getElementById('bag20kg');
+  if (units === 'm' && bagsRoute){
+    bag20.style.display = 'block';
+    bag20.textContent = 'In Australia, 20 kg bags are common — each yields about 0.009 m³ (9 L), so this pour would need about ' + Math.ceil(cum / 0.009) + ' × 20 kg bags. Check the yield printed on your bag.';
+  } else {
+    bag20.style.display = 'none';
+  }
   document.getElementById('bagSection').style.display = bagsRoute ? 'block' : 'none';
   const tip = document.getElementById('truckTip');
+  const cmp = document.getElementById('bagCompare');
   if (yd > 1){
     tip.style.display = 'block';
     tip.innerHTML = '<strong>Order ready-mix by truck:</strong> over 1 cubic yard, mixing bagged concrete by hand isn\'t realistic — a truck is cheaper per yard and far less work.';
+    cmp.style.display = 'block';
+    cmp.textContent = 'For comparison, that\'s about ' + bag80 + ' × 80 lb bags' + (units === 'm' ? ' (about ' + Math.ceil(cum / 0.009) + ' × 20 kg bags)' : '') + ' — don\'t mix a job this size by hand.';
   } else {
     tip.style.display = 'none';
+    cmp.style.display = 'none';
   }
   const p = num('price');
   const bp = num('bagPrice');
   const costEl = document.getElementById('cost');
   if (bagsRoute){
-    const rmCost = p > 0 ? ' Ready-mix would be $' + (orderYd * p).toFixed(0) + ' for ' + orderYd.toFixed(2) + ' cu yd at $' + p + ' per cubic yard — that price does not apply to bags.' : '';
+    const truckMin = p > 0 ? ' If you called a truck instead, most suppliers have a 1 cu yd minimum — at $' + p + ' per cu yd that\'s $' + (1 * p).toFixed(0) + ' minimum before delivery.' : '';
     costEl.textContent = bp > 0
-      ? 'Bagged total: $' + (bag80 * bp).toFixed(0) + ' — ' + bag80 + ' × 80 lb bags at $' + bp + ' per bag.' + rmCost
-      : 'Bagged total: enter a price per 80 lb bag above to see the bagged total.' + rmCost;
+      ? 'Bagged total: $' + (buy80 * bp).toFixed(0) + ' — ' + buy80 + ' × 80 lb bags at $' + bp + ' per bag (' + bag80 + ' bags + 1 spare).' + truckMin
+      : 'Bagged total: enter a price per 80 lb bag above to see the bagged total.' + truckMin;
   } else {
     costEl.textContent = p > 0
-      ? 'Estimated material cost: $' + (orderYd * p).toFixed(0) + ' — based on the suggested order of ' + orderYd.toFixed(2) + ' cu yd at $' + p + ' per cubic yard. Exact volume is ' + yd.toFixed(2) + ' cu yd; you pay for the rounded-up order quantity. Bagged concrete is priced per bag, so this total does not apply to bags.'
+      ? 'Estimated material cost: $' + (orderYd * p).toFixed(0) + ' — based on the suggested order of ' + orderYd.toFixed(2) + ' cu yd (' + orderM3 + ' m³) at $' + p + ' per cubic yard. Exact volume is ' + exactYd.toFixed(2) + ' cu yd; you pay for the rounded-up order quantity. Bagged concrete is priced per bag, so this total does not apply to bags.'
       : 'Enter a price per cubic yard above to see an estimated material cost.';
   }
   const costExcl = document.getElementById('costExcl');
@@ -490,36 +526,51 @@ function calc(){
   } else {
     costExcl.style.display = 'none';
   }
-  document.getElementById('coldNote').style.display = 'block';
+  document.getElementById('coldNote').style.display = freeze ? 'block' : 'none';
+  document.getElementById('faqFreeze').style.display = freeze ? '' : 'none';
+  document.getElementById('callTruckFreeze').style.display = freeze ? '' : 'none';
+  document.getElementById('callBagLine').textContent = 'Bags: "I need ' + buy80 + ' × 80 lb bags of concrete mix for a ' + dimsTxt + ' ' + ptype + ', ' + thkTxt + ' thick — that\'s ' + bag80 + ' bags plus 1 spare."';
+  document.getElementById('callBagStrength').textContent = 'Strength: check the strength on the bag — Quikrete\'s standard 80 lb mix is rated 4,000 PSI (27.6 MPa) at 28 days.';
+  const po = psiOrder(ptype, freeze);
+  document.getElementById('callTruckQty').textContent = 'Quantity: "I need ' + orderYd.toFixed(2) + ' cubic yards of ready-mix for a ' + dimsTxt + ' ' + ptype + ', ' + thkTxt + ' thick."';
+  document.getElementById('callTruckStrength').textContent = po
+    ? 'Strength: "Please give me ' + po + ' concrete."'
+    : 'Strength: "What strength (PSI) do you recommend for a ' + ptype + ' here? It depends on the load and whether it freezes."';
+  document.getElementById('matBagLine').textContent = 'Bags: ' + buy80 + ' × 80 lb bags of concrete mix (' + bag80 + ' bags + 1 spare).';
+  document.getElementById('needWeight').textContent = bagsRoute
+    ? 'Getting it home: ' + buy80 + ' × 80 lb bags weigh ' + (buy80 * 80).toLocaleString('en-US') + ' lb — check your vehicle\'s payload before loading, split it over two trips, or have the store deliver.'
+    : 'Getting it home: a ready-mix truck delivers to the site — make sure it can reach the pour and that the ground can take the weight.';
   document.getElementById('callBags').style.display = bagsRoute ? 'block' : 'none';
   document.getElementById('callTruck').style.display = bagsRoute ? 'none' : 'block';
   document.getElementById('matBags').style.display = bagsRoute ? 'block' : 'none';
   document.getElementById('matTruck').style.display = bagsRoute ? 'none' : 'block';
   document.getElementById('footBags').style.display = bagsRoute ? 'block' : 'none';
   document.getElementById('footTruck').style.display = bagsRoute ? 'none' : 'block';
-  document.getElementById('matBag80').textContent = bag80;
+  last = {bagsRoute, buy80, bag80, orderYd, orderM3, exactYd, exactCuft, exactCum, cuft, yd, cum, ptype, dimsTxt, thkTxt, freeze, wasteOn, p, bp};
   document.getElementById('copyPreview').textContent = 'Will copy: ' + copyText();
   document.getElementById('results').classList.add('show');
 }
 function copyText(){
-  const order = document.getElementById('orderYd').textContent;
-  const b80 = document.getElementById('bag80').textContent;
-  const b60 = document.getElementById('bag60').textContent;
-  const b40 = document.getElementById('bag40').textContent;
-  const waste = document.getElementById('waste').checked;
-  const yd = parseFloat(document.getElementById('yd').textContent) || 0;
-  const ptype = document.getElementById('ptype').value;
-  if (yd <= 1){
-    return 'Buy ' + b80 + ' x 80 lb bags of concrete mix (' + (parseInt(b80, 10) * 80).toLocaleString('en-US') + ' lb total) for a ' + ptype + ', plus 1 extra bag spare' + (waste ? ' (includes 10% waste).' : '.') + ' Ready-mix would be ' + order + ' cu yd — ignore if buying bags.';
+  const L = last;
+  if (!L.ptype) return '';
+  if (L.bagsRoute){
+    let t = 'Buy ' + L.buy80 + ' x 80 lb bags of concrete mix (' + (L.buy80 * 80).toLocaleString('en-US') + ' lb total — ' + L.bag80 + ' bags + 1 spare) for a ' + L.dimsTxt + ' ' + L.ptype + ', ' + L.thkTxt + ' thick. Bagged mix is rated 4,000 PSI (27.6 MPa) at 28 days — check the bag.';
+    if (L.bp > 0) t += ' Bagged total about $' + (L.buy80 * L.bp).toFixed(0) + ' at $' + L.bp + ' per bag.';
+    t += L.wasteOn ? ' (Includes 10% waste.)' : ' (No waste added.)';
+    return t;
   }
-  return 'Order ' + order + ' cu yd of ready-mix concrete' + (waste ? ' (includes 10% waste' : ' (no waste added') + ', rounded up to the nearest 0.25 cu yd) for a ' + ptype + '.';
+  const po = psiOrder(L.ptype, L.freeze);
+  let t = 'Order ' + L.orderYd.toFixed(2) + ' cu yd (' + L.orderM3 + ' m³) of ready-mix concrete for a ' + L.dimsTxt + ' ' + L.ptype + ', ' + L.thkTxt + ' thick — ' + (po ? po : 'strength as advised by the supplier') + '.';
+  if (L.freeze && L.ptype !== 'driveway') t += ' Air-entrained mix (about 5–7% air).';
+  if (L.p > 0) t += ' Estimated material cost about $' + (L.orderYd * L.p).toFixed(0) + ' at $' + L.p + ' per cu yd, before delivery and tax.';
+  t += L.wasteOn ? ' (Includes 10% waste, rounded up to the nearest 0.25 cu yd.)' : ' (No waste added.)';
+  return t;
 }
 function copyOrder(){
   const text = copyText();
-  const yd = parseFloat(document.getElementById('yd').textContent) || 0;
-  const summary = yd <= 1
-    ? 'Copied: ' + document.getElementById('bag80').textContent + ' × 80 lb bags'
-    : 'Copied: order ' + document.getElementById('orderYd').textContent + ' cu yd ready-mix';
+  const summary = last.bagsRoute
+    ? 'Copied: ' + last.buy80 + ' × 80 lb bags'
+    : 'Copied: order ' + last.orderYd.toFixed(2) + ' cu yd ready-mix';
   const done = ()=>{ const b = document.getElementById('copyBtn'); b.textContent = summary; setTimeout(()=>{ b.textContent = 'Copy order details'; }, 3000); };
   const fallback = ()=>{
     const ta = document.createElement('textarea');
@@ -530,7 +581,7 @@ function copyOrder(){
   if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done).catch(fallback); }
   else { fallback(); }
 }
-['len','wid','dia','thk','price','bagPrice','waste'].forEach(id=>{
+['len','wid','dia','thk','price','bagPrice','waste','freeze'].forEach(id=>{
   document.getElementById(id).addEventListener('input', ()=>{
     if (document.getElementById('results').classList.contains('show')) calc();
   });
