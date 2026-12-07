@@ -1,0 +1,17 @@
+# Concrete Calculator
+
+> Free concrete calculator: how many cubic yards and bags do you need, and what does it cost?
+
+- https://concrete-calculator.vercel.app/
+
+## How to use
+
+Enter length, width and thickness. The calculator returns cubic yards, cubic feet, cubic meters, bag counts for 40/60/80 lb bags, and an estimated material cost.
+
+## Key facts
+
+- 1 cubic yard = 27 cubic feet
+- 80 lb bag yields 0.6 cubic feet; 60 lb yields 0.45; 40 lb yields 0.3
+- A 10 x 10 ft slab at 4 in thick needs 1.23 cubic yards (56 x 80 lb bags)
+- Under ~1 cubic yard, bagged concrete is usually cheaper; above that, ready-mix by truck wins
+- Add 5-10% extra for waste and uneven ground
