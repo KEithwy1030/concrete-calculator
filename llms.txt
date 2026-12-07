@@ -2,7 +2,7 @@
 
 > Free concrete calculator: how many cubic yards and bags do you need, and what does it cost?
 
-- https://concrete-calculator.vercel.app/
+- https://concrete-calculator-eta.vercel.app/
 
 ## How to use
 
