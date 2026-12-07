@@ -906,10 +906,17 @@ function calc(fromButton){
     // walkways, SL72 for 100 mm slabs (garage floors, shed bases), SL82
     // for driveways. Standard sheet 6.0 × 2.4 m = 14.4 m².
     const meshGrade = ptype === 'driveway' ? 'SL82' : (ptype === 'patio' || ptype === 'walkway' ? 'SL62' : 'SL72');
-    const sheets = Math.ceil(areaM2 / 14.4);
+    // Round the area to 2 decimals before the sheet count, same as the
+    // bag-count rounding above: a whole number of square meters can arrive
+    // a hair over through the float math, and ceil would add a sheet.
+    const sheets = Math.ceil((Math.round(areaM2 * 100) / 100) / 14.4);
     el('needReinf').innerHTML = '<strong>Reinforcement:</strong> about ' + sheets + ' sheet' + (sheets > 1 ? 's' : '') + ' of ' + meshGrade + ' steel mesh (standard 6.0 × 2.4 m sheets) to cover ' + areaM2.toFixed(1) + ' m² — overlap the sheets so the mesh is continuous.';
   } else {
-    const sheets = Math.ceil(areaSqft / 50);
+    // Dimensions are stored in meters, so 200 sq ft arrives as
+    // 200.000086 through the m² conversion, and ceil would add a sheet
+    // (5 instead of 4). Round the area to 2 decimals first, same as the
+    // bag-count rounding above.
+    const sheets = Math.ceil((Math.round(areaSqft * 100) / 100) / 50);
     // US mesh style by job (ASTM A1064 naming): the light 6×6 W1.4
     // (10/10) is the usual pick for patios and walks, the heavier 6×6
     // W2.9 (6/6) for driveways and garage floors — mirrors the metric
