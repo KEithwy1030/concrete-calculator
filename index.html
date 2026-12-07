@@ -121,6 +121,9 @@
   .order b{color:var(--yellow)}
   .truck{margin-top:16px;border:1px solid var(--blue);border-radius:4px;padding:12px 14px;font-size:15px;background:color-mix(in srgb, var(--blue) 10%, transparent)}
   .truck strong{color:var(--yellow)}
+  .cold{margin-top:16px;border:1px solid var(--blue);border-radius:4px;padding:12px 14px;font-size:15px;background:color-mix(in srgb, var(--blue) 10%, transparent)}
+  .cold strong{color:var(--yellow)}
+  .thkwarn{display:none;color:var(--yellow);font-weight:700;font-size:14px;margin:8px 0 0}
   .copybtn{margin-top:12px;padding:10px 16px;background:transparent;color:var(--ink);border:1px solid var(--field-line);border-radius:4px;cursor:pointer;font-family:"IBM Plex Sans",sans-serif;font-size:14px;font-weight:600}
   .copybtn:hover{border-color:var(--yellow);color:var(--yellow)}
 
@@ -159,7 +162,8 @@
 {"@type":"Question","name":"How many 80 lb bags of concrete make a cubic yard?","acceptedAnswer":{"@type":"Answer","text":"One 80 lb bag yields about 0.6 cubic feet, so it takes 45 bags to make one cubic yard (27 cubic feet). A 60 lb bag yields 0.45 cubic feet (60 bags per yard) and a 40 lb bag yields 0.3 cubic feet (90 bags per yard)."}},
 {"@type":"Question","name":"Is bagged concrete or ready-mix cheaper?","acceptedAnswer":{"@type":"Answer","text":"For small jobs under about 1 cubic yard, bagged concrete is usually cheaper and simpler. For larger pours, ready-mix delivered by truck is almost always cheaper per cubic yard and far less work."}},
 {"@type":"Question","name":"How much waste should I add?","acceptedAnswer":{"@type":"Answer","text":"Add 10 percent extra. Uneven ground, spillage and form overruns are normal, and running short mid-pour is worse than having a little left over."}},
-{"@type":"Question","name":"How do I calculate concrete for a round slab?","acceptedAnswer":{"@type":"Answer","text":"Volume = 3.14 x radius x radius x thickness. This calculator has a round-slab mode that does it for you — enter the diameter and thickness."}}
+{"@type":"Question","name":"How do I calculate concrete for a round slab?","acceptedAnswer":{"@type":"Answer","text":"Volume = 3.14 x radius x radius x thickness. This calculator has a round-slab mode that does it for you — enter the diameter and thickness."}},
+{"@type":"Question","name":"What if it freezes where I live?","acceptedAnswer":{"@type":"Answer","text":"Order 4,000 PSI air-entrained concrete (about 5 to 7 percent air) — it resists freeze-thaw and deicer salt. Do not pour when the air is below 40 degrees F unless your supplier plans cold-weather protection, and keep the slab from freezing for at least 7 days after the pour. Do not put deicer salt on it in its first winter."}}
 ]}
 </script>
 </head>
@@ -244,6 +248,7 @@
         <div><label class="field" for="thk">Thickness <span id="thkUnit">(in)</span></label><input id="thk" type="number" min="0" step="any" value="4"><div class="dim" aria-hidden="true"><span>T</span></div></div>
         <div><label class="field" for="price">Price / cu yd ($) — optional</label><input id="price" type="number" min="0" step="any" value="150"><div class="dim" aria-hidden="true"><span>$/YD</span></div></div>
       </div>
+      <p class="thkwarn" id="thkWarn"></p>
       <p class="note" style="margin-top:6px">The default $150 is a rough US reference price for ready-mix (2026) — prices vary a lot by area. Use the quote your supplier gives you.</p>
       <div style="margin-top:12px"><label class="field" for="bagPrice">Price per 80 lb bag ($) — optional</label><input id="bagPrice" type="number" min="0" step="any" placeholder="store price"><p class="note" style="margin-top:6px">Bagged total = bags × bag price. Leave blank if you don't know it yet — fill in the shelf price at the store.</p></div>
       <label class="check"><input id="waste" type="checkbox" checked> Add 10% extra for waste and uneven ground</label>
@@ -263,6 +268,7 @@
         <div class="big"><span id="yd">–</span> <small>cubic yards</small></div>
         <div style="color:var(--steel)"><span id="cuft">–</span> cubic feet &nbsp;·&nbsp; <span id="cum">–</span> cubic meters</div>
         <div class="truck" id="truckTip" style="display:none"></div>
+        <div id="bagSection">
         <p class="note" style="margin-top:16px">Bag counts — only for small jobs under 1 cu yd:</p>
         <div class="res-grid">
           <div class="res-box rec"><div class="rec-tag">RECOMMENDED</div><div class="n" id="bag80">–</div><div class="t">80 lb bags<br>(0.6 cu ft each)</div></div>
@@ -270,7 +276,10 @@
           <div class="res-box"><div class="n" id="bag40">–</div><div class="t">40 lb bags<br>(0.3 cu ft each)</div></div>
         </div>
         <p class="note" id="bagRecNote"></p>
+        </div>
         <div class="cost" id="cost"></div>
+        <p class="note" id="costExcl" style="display:none"></p>
+        <div class="cold" id="coldNote" style="display:none"><strong>Cold winters where you are?</strong> Order <strong>4,000 PSI air-entrained concrete</strong> (about 5–7% air) — it resists freeze-thaw and deicer salt. Don't pour when the air is below 40°F unless your supplier plans cold-weather protection, and keep the slab from freezing for at least 7 days after the pour. Don't put deicer salt on it in its first winter.</div>
         <p class="note">Bag counts are rounded up — you can't buy part of a bag. Ready-mix is sold by the cubic yard in 0.25 cu yd increments (usually a 1 cu yd minimum); bagged concrete is for small jobs.</p>
         <button class="copybtn" type="button" id="copyBtn" onclick="copyOrder()">Copy order details</button>
         <p class="note" id="copyPreview" style="margin-top:8px"></p>
@@ -288,16 +297,16 @@
       <p><strong>Buying bags at the store, say this:</strong></p>
       <ul>
         <li><strong>Bags:</strong> "I need <span id="callBag80">–</span> × 80 lb bags of concrete mix for a <span class="callType">patio</span>, <span id="callThk">–</span> thick — plus one extra bag spare."</li>
-        <li><strong>Strength:</strong> "What strength (PSI) do you recommend for a <span class="callType">patio</span> here?" Patios and shed bases are usually 3,000–4,000 PSI — ask the store what's right for your area.</li>
+        <li><strong>Strength:</strong> "What strength (PSI) do you recommend for a <span class="callType">patio</span> here?" <span class="psiGuide">Patios, walkways and shed bases are usually 3,000–4,000 PSI — ask the store what's right for your area.</span></li>
         <li><strong>Brand:</strong> "Which brand do you carry, and does it need anything added — or just water?"</li>
       </ul>
     </div>
     <div id="callTruck" style="display:none">
       <p><strong>When you call the ready-mix supplier, say this:</strong></p>
       <ul>
-        <li><strong>Quantity:</strong> "I need <span id="callQty">–</span> cubic yards of ready-mix, rounded up to the nearest quarter yard."</li>
-        <li><strong>Use:</strong> tell them what it's for (a <span class="callType">patio</span>) and how thick the slab will be.</li>
-        <li><strong>Strength:</strong> "What strength (PSI) do you recommend for a <span class="callType">patio</span> here?" Patios and shed bases are usually 3,000–4,000 PSI — ask your supplier what's right for your area.</li>
+        <li><strong>Quantity:</strong> "I need <span id="callQty">–</span> cubic yards of ready-mix for a <span id="callDims">–</span> <span class="callType">patio</span>, <span id="callThkTruck">–</span> thick."</li>
+        <li><strong>Strength:</strong> "What strength (PSI) do you recommend for a <span class="callType">patio</span> here?" <span class="psiGuide">Patios, walkways and shed bases are usually 3,000–4,000 PSI — ask your supplier what's right for your area.</span></li>
+        <li><strong>If it freezes where you live:</strong> "Is this an air-entrained mix, about 5–7% air? And what cold-weather protection do I need if the air is below 40°F?"</li>
         <li><strong>Minimums and fees:</strong> "What's your minimum order, and is there a short-load fee? What does delivery cost?"</li>
       </ul>
     </div>
@@ -329,6 +338,7 @@
       <details><summary>How much waste should I add?</summary><p>Add 10 percent extra. Uneven ground, spillage and form overruns are normal, and running short mid-pour is worse than having a little left over.</p></details>
       <details><summary>How do I calculate concrete for a round slab?</summary><p>Volume = 3.14 × radius × radius × thickness. Use the round-slab tab above — enter the diameter and thickness and it does the math.</p></details>
       <details><summary>How long does concrete take to cure?</summary><p>You can usually walk on it after 24 to 48 hours, but it reaches full strength in about 28 days. Keep it damp for the first week for the strongest result.</p></details>
+      <details><summary>What if it freezes where I live?</summary><p>Order 4,000 PSI air-entrained concrete (about 5–7% air) — it resists freeze-thaw and deicer salt. Don't pour when the air is below 40°F unless your supplier plans cold-weather protection, and keep the slab from freezing for at least 7 days after the pour. Don't put deicer salt on it in its first winter.</p></details>
     </div>
 
     <h2 id="materials">Materials</h2>
@@ -336,7 +346,7 @@
       <p><strong>Bagged shopping list — take this to the store:</strong></p>
       <ul>
         <li><strong>Bags:</strong> <span id="matBag80">–</span> × 80 lb bags of concrete mix (plus 1 extra bag spare).</li>
-        <li><strong>Strength:</strong> ask the store what PSI to use for your project — patios and shed bases are usually 3,000–4,000 PSI.</li>
+        <li><strong>Strength:</strong> ask the store what PSI to use for your project — <span class="psiGuide">patios, walkways and shed bases are usually 3,000–4,000 PSI.</span></li>
         <li><strong>Water:</strong> follow the mixing instructions on the bag — add water a little at a time until it holds its shape.</li>
         <li><strong>Tools:</strong> wheelbarrow, hoe or shovel, and a mixing tub. For more than a few bags, rent a small mixer — your back will thank you.</li>
       </ul>
@@ -380,6 +390,11 @@ function setUnits(u){
   document.getElementById('results').classList.remove('show');
 }
 function num(id){ const v = parseFloat(document.getElementById(id).value); return isFinite(v) && v > 0 ? v : 0; }
+function psiText(t){
+  if (t === 'driveway') return 'Driveways are usually 4,000–4,500 PSI with air entrainment (about 5–7% air) in freeze-thaw areas — ask your supplier what\'s right for your area.';
+  if (t === 'footing' || t === 'other project') return 'Ask your supplier what strength (PSI) fits this job — it depends on the load and whether it freezes where you live.';
+  return 'Patios, walkways and shed bases are usually 3,000–4,000 PSI — ask your supplier what\'s right for your area.';
+}
 function calc(){
   let cuft = 0;
   if (shape === 'rect'){
@@ -421,7 +436,19 @@ function calc(){
   const ptype = document.getElementById('ptype').value;
   const thkTxt = num('thk') + ' ' + (units === 'ft' ? 'in' : 'cm');
   document.querySelectorAll('.callType').forEach(el => { el.textContent = ptype; });
+  document.querySelectorAll('.psiGuide').forEach(el => { el.textContent = psiText(ptype); });
   document.getElementById('callThk').textContent = thkTxt;
+  document.getElementById('callThkTruck').textContent = thkTxt;
+  document.getElementById('callDims').textContent = shape === 'rect'
+    ? num('len') + ' × ' + num('wid') + ' ' + (units === 'ft' ? 'ft' : 'm')
+    : num('dia') + ' ' + (units === 'ft' ? 'ft' : 'm') + ' diameter';
+  const thkWarn = document.getElementById('thkWarn');
+  if (ptype === 'driveway' && (units === 'ft' ? num('thk') < 5 : num('thk') < 13)){
+    thkWarn.style.display = 'block';
+    thkWarn.textContent = 'Driveways that carry vehicles are usually 5–6 in thick — ' + thkTxt + ' is too thin.';
+  } else {
+    thkWarn.style.display = 'none';
+  }
   document.getElementById('callBag80').textContent = bag80;
   document.getElementById('bagHeroCount').textContent = bag80;
   document.getElementById('bagHeroNote').textContent = ' — ' + (bag80 * 80).toLocaleString('en-US') + ' lb total. Buy 1 extra bag spare.';
@@ -435,10 +462,11 @@ function calc(){
     orderSub.style.display = 'none';
   }
   document.getElementById('bagRecNote').textContent = '80 lb bags are the default pick — fewest bags to carry. ' + bag80 + ' × 80 lb = ' + (bag80 * 80).toLocaleString('en-US') + ' lb total. Buy 1 extra bag spare: running short mid-pour is worse than having one bag left over.';
+  document.getElementById('bagSection').style.display = bagsRoute ? 'block' : 'none';
   const tip = document.getElementById('truckTip');
   if (yd > 1){
     tip.style.display = 'block';
-    tip.innerHTML = '<strong>Order ready-mix by truck:</strong> ' + bag80 + ' × 80 lb bags would weigh about ' + (bag80 * 80).toLocaleString('en-US') + ' lb — mixing that by hand isn\'t realistic.';
+    tip.innerHTML = '<strong>Order ready-mix by truck:</strong> over 1 cubic yard, mixing bagged concrete by hand isn\'t realistic — a truck is cheaper per yard and far less work.';
   } else {
     tip.style.display = 'none';
   }
@@ -452,9 +480,17 @@ function calc(){
       : 'Bagged total: enter a price per 80 lb bag above to see the bagged total.' + rmCost;
   } else {
     costEl.textContent = p > 0
-      ? 'Estimated material cost: $' + (orderYd * p).toFixed(0) + ' — based on the suggested order of ' + orderYd.toFixed(2) + ' cu yd at $' + p + ' per cubic yard. Exact volume is ' + yd.toFixed(2) + ' cu yd; you pay for the rounded-up order quantity. Excludes delivery, tax and short-load fees. Bagged concrete is priced per bag, so this total does not apply to bags.'
+      ? 'Estimated material cost: $' + (orderYd * p).toFixed(0) + ' — based on the suggested order of ' + orderYd.toFixed(2) + ' cu yd at $' + p + ' per cubic yard. Exact volume is ' + yd.toFixed(2) + ' cu yd; you pay for the rounded-up order quantity. Bagged concrete is priced per bag, so this total does not apply to bags.'
       : 'Enter a price per cubic yard above to see an estimated material cost.';
   }
+  const costExcl = document.getElementById('costExcl');
+  if (!bagsRoute && p > 0){
+    costExcl.style.display = 'block';
+    costExcl.textContent = 'Materials only: this $' + (orderYd * p).toFixed(0) + ' excludes delivery, tax and short-load fees — your real total is the supplier\'s quote, not this number.';
+  } else {
+    costExcl.style.display = 'none';
+  }
+  document.getElementById('coldNote').style.display = 'block';
   document.getElementById('callBags').style.display = bagsRoute ? 'block' : 'none';
   document.getElementById('callTruck').style.display = bagsRoute ? 'none' : 'block';
   document.getElementById('matBags').style.display = bagsRoute ? 'block' : 'none';
@@ -476,7 +512,7 @@ function copyText(){
   if (yd <= 1){
     return 'Buy ' + b80 + ' x 80 lb bags of concrete mix (' + (parseInt(b80, 10) * 80).toLocaleString('en-US') + ' lb total) for a ' + ptype + ', plus 1 extra bag spare' + (waste ? ' (includes 10% waste).' : '.') + ' Ready-mix would be ' + order + ' cu yd — ignore if buying bags.';
   }
-  return 'Order ' + order + ' cu yd of ready-mix concrete' + (waste ? ' (includes 10% waste' : ' (no waste added') + ', rounded up to the nearest 0.25 cu yd). If bagging it instead: ' + b80 + ' x 80 lb bags, ' + b60 + ' x 60 lb bags, ' + b40 + ' x 40 lb bags.';
+  return 'Order ' + order + ' cu yd of ready-mix concrete' + (waste ? ' (includes 10% waste' : ' (no waste added') + ', rounded up to the nearest 0.25 cu yd) for a ' + ptype + '.';
 }
 function copyOrder(){
   const text = copyText();
@@ -500,6 +536,11 @@ function copyOrder(){
   });
 });
 document.getElementById('ptype').addEventListener('change', ()=>{
+  if (document.getElementById('ptype').value === 'driveway'){
+    if (units === 'ft' ? num('thk') <= 4 : num('thk') <= 10){
+      document.getElementById('thk').value = units === 'ft' ? 6 : 15;
+    }
+  }
   if (document.getElementById('results').classList.contains('show')) calc();
 });
 // Run once on load so the default values show a result immediately.
