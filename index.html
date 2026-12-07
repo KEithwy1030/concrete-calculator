@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concrete Calculator — How Much Concrete Do I Need?</title>
+<meta name="description" content="Free concrete calculator: enter length, width and thickness to find how many cubic yards and how many 40, 60 or 80 lb bags of concrete you need, plus the estimated material cost.">
+<link rel="canonical" href="https://concrete-calculator.vercel.app/">
+<meta property="og:title" content="Concrete Calculator — How Much Concrete Do I Need?">
+<meta property="og:description" content="Calculate cubic yards, bags of concrete, and cost in seconds. Free, no sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://concrete-calculator.vercel.app/">
+<style>
+  :root{--ink:#22252a;--muted:#5c636b;--line:#d8d5cf;--bg:#f7f5f1;--card:#ffffff;--accent:#2e6b4f;--accent-soft:#e7f0ea;--warn:#8a5a00;--warn-soft:#fdf3dc}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  .wrap{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+  header{margin:8px 0 20px}
+  h1{font-size:32px;line-height:1.2;margin:0 0 8px}
+  .lede{color:var(--muted);font-size:17px;margin:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin:16px 0}
+  .tabs{display:flex;gap:8px;margin-bottom:16px}
+  .tabs button{flex:1;padding:10px;border:1px solid var(--line);border-radius:8px;background:#f1efeb;cursor:pointer;font-size:15px}
+  .tabs button.active{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+  .units{display:flex;gap:16px;margin-bottom:14px;color:var(--muted);font-size:14px}
+  .units label{cursor:pointer}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:520px){.grid{grid-template-columns:1fr}}
+  label.field{display:block;font-size:14px;color:var(--muted);margin-bottom:2px}
+  input[type=number]{width:100%;padding:11px 12px;font-size:17px;border:1px solid var(--line);border-radius:8px;margin-top:4px}
+  input[type=number]:focus{outline:2px solid var(--accent);border-color:var(--accent)}
+  .check{display:flex;gap:8px;align-items:center;margin:14px 0 4px;font-size:15px}
+  .check input{width:18px;height:18px}
+  .btn{display:block;width:100%;padding:13px;background:var(--accent);color:#fff;border:0;border-radius:8px;font-size:17px;font-weight:600;cursor:pointer;margin-top:14px}
+  .btn:hover{background:#255741}
+  .results{display:none}
+  .results.show{display:block}
+  .big{font-size:40px;font-weight:700;line-height:1.1;margin:4px 0}
+  .big small{font-size:16px;font-weight:400;color:var(--muted)}
+  .res-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:14px}
+  @media(max-width:520px){.res-grid{grid-template-columns:1fr}}
+  .res-box{border:1px solid var(--line);border-radius:8px;padding:12px;text-align:center}
+  .res-box .n{font-size:26px;font-weight:700}
+  .res-box .t{font-size:13px;color:var(--muted)}
+  .cost{margin-top:14px;background:var(--accent-soft);border-radius:8px;padding:12px 14px;font-size:16px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  h2{font-size:22px;margin:28px 0 8px}
+  h3{font-size:17px;margin:18px 0 6px}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+  th{color:var(--muted);font-weight:600}
+  .faq details{border-bottom:1px solid var(--line);padding:12px 0}
+  .faq summary{cursor:pointer;font-weight:600;font-size:16px}
+  .faq p{margin:8px 0 0;color:var(--muted)}
+  footer{margin-top:40px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+  .callout{background:var(--warn-soft);border:1px solid #e8d9ac;border-radius:8px;padding:12px 14px;font-size:14px;margin:16px 0}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Concrete Calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Calculate how many cubic yards and bags of concrete a slab, footing or patio needs, and estimate the material cost."}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"How thick should a concrete slab be?","acceptedAnswer":{"@type":"Answer","text":"A patio or walkway is usually 4 inches thick. A driveway or garage floor that carries vehicles should be 5 to 6 inches. Always check your local building code."}},
+{"@type":"Question","name":"How many 80 lb bags of concrete make a cubic yard?","acceptedAnswer":{"@type":"Answer","text":"One 80 lb bag yields about 0.6 cubic feet, so it takes 45 bags to make one cubic yard (27 cubic feet). A 60 lb bag yields 0.45 cubic feet (60 bags per yard) and a 40 lb bag yields 0.3 cubic feet (90 bags per yard)."}},
+{"@type":"Question","name":"Is bagged concrete or ready-mix cheaper?","acceptedAnswer":{"@type":"Answer","text":"For small jobs under about 1 cubic yard, bagged concrete is usually cheaper and simpler. For larger pours, ready-mix delivered by truck is almost always cheaper per cubic yard and far less work."}},
+{"@type":"Question","name":"How much waste should I add?","acceptedAnswer":{"@type":"Answer","text":"Add 5 to 10 percent extra. Uneven ground, spillage and form overruns are normal, and running short mid-pour is worse than having a little left over."}},
+{"@type":"Question","name":"How do I calculate concrete for a round slab?","acceptedAnswer":{"@type":"Answer","text":"Volume = 3.14 x radius x radius x thickness. This calculator has a round-slab mode that does it for you — enter the diameter and thickness."}}
+]}
+</script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Concrete Calculator</h1>
+  <p class="lede">How much concrete do I need? Enter your measurements and get cubic yards, bags, and cost — free, no sign-up.</p>
+</header>
+
+<section class="card" aria-label="Concrete calculator">
+  <div class="tabs" role="tablist">
+    <button id="tabRect" class="active" type="button" onclick="setShape('rect')">Rectangular slab</button>
+    <button id="tabRound" type="button" onclick="setShape('round')">Round slab</button>
+  </div>
+  <div class="units">
+    <label><input type="radio" name="units" value="ft" checked onchange="setUnits('ft')"> Feet / inches</label>
+    <label><input type="radio" name="units" value="m" onchange="setUnits('m')"> Meters / cm</label>
+  </div>
+
+  <div class="grid" id="rectFields">
+    <div><label class="field" for="len">Length <span id="lenUnit">(ft)</span></label><input id="len" type="number" min="0" step="any" value="10"></div>
+    <div><label class="field" for="wid">Width <span id="widUnit">(ft)</span></label><input id="wid" type="number" min="0" step="any" value="10"></div>
+  </div>
+  <div class="grid" id="roundFields" style="display:none">
+    <div><label class="field" for="dia">Diameter <span id="diaUnit">(ft)</span></label><input id="dia" type="number" min="0" step="any" value="10"></div>
+    <div></div>
+  </div>
+  <div class="grid" style="margin-top:12px">
+    <div><label class="field" for="thk">Thickness <span id="thkUnit">(in)</span></label><input id="thk" type="number" min="0" step="any" value="4"></div>
+    <div><label class="field" for="price">Price per cubic yard ($) — optional</label><input id="price" type="number" min="0" step="any" value="150"></div>
+  </div>
+  <label class="check"><input id="waste" type="checkbox"> Add 10% extra for waste and uneven ground</label>
+  <button class="btn" type="button" onclick="calc()">Calculate concrete</button>
+
+  <div class="results" id="results">
+    <p style="margin:18px 0 0;color:var(--muted)">You need</p>
+    <div class="big"><span id="yd">–</span> <small>cubic yards</small></div>
+    <div style="color:var(--muted)"><span id="cuft">–</span> cubic feet &nbsp;·&nbsp; <span id="cum">–</span> cubic meters</div>
+    <div class="res-grid">
+      <div class="res-box"><div class="n" id="bag80">–</div><div class="t">80 lb bags<br>(0.6 cu ft each)</div></div>
+      <div class="res-box"><div class="n" id="bag60">–</div><div class="t">60 lb bags<br>(0.45 cu ft each)</div></div>
+      <div class="res-box"><div class="n" id="bag40">–</div><div class="t">40 lb bags<br>(0.3 cu ft each)</div></div>
+    </div>
+    <div class="cost" id="cost"></div>
+    <p class="note">Bag counts are rounded up — you can't buy part of a bag. Ready-mix is sold by the cubic yard; bagged concrete is for small jobs.</p>
+  </div>
+</section>
+
+<div class="callout"><strong>Rule of thumb:</strong> under about 1 cubic yard, bags are usually the cheaper and easier option. Over that, a ready-mix truck wins on price and on your back.</div>
+
+<h2>How the math works</h2>
+<p>Volume = length × width × thickness. One cubic yard = 27 cubic feet = 0.765 cubic meters.</p>
+<ul>
+  <li><strong>Rectangular slab:</strong> length × width × thickness, all in feet, gives cubic feet. Divide by 27 for cubic yards.</li>
+  <li><strong>Round slab:</strong> 3.14 × radius × radius × thickness.</li>
+  <li><strong>Bags:</strong> cubic feet ÷ yield per bag (80 lb = 0.6 cu ft, 60 lb = 0.45 cu ft, 40 lb = 0.3 cu ft), rounded up.</li>
+</ul>
+
+<h3>Common slab sizes</h3>
+<table>
+  <tr><th>Project</th><th>Size</th><th>Thickness</th><th>Concrete needed</th></tr>
+  <tr><td>Small patio</td><td>10 × 10 ft</td><td>4 in</td><td>1.23 cu yd (56 × 80 lb bags)</td></tr>
+  <tr><td>Walkway</td><td>3 × 20 ft</td><td>4 in</td><td>0.74 cu yd (34 × 80 lb bags)</td></tr>
+  <tr><td>Driveway (1 car)</td><td>10 × 20 ft</td><td>5 in</td><td>3.09 cu yd — order ready-mix</td></tr>
+  <tr><td>Shed base</td><td>8 × 10 ft</td><td>4 in</td><td>0.99 cu yd (45 × 80 lb bags)</td></tr>
+</table>
+<p class="note">Table figures are without waste allowance. Add 10% in the calculator for real-world pours.</p>
+
+<h2>Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How thick should a concrete slab be?</summary><p>A patio or walkway is usually 4 inches thick. A driveway or garage floor that carries vehicles should be 5 to 6 inches. Always check your local building code.</p></details>
+  <details><summary>How many 80 lb bags of concrete make a cubic yard?</summary><p>One 80 lb bag yields about 0.6 cubic feet, so it takes 45 bags to make one cubic yard (27 cubic feet). A 60 lb bag yields 0.45 cubic feet (60 bags per yard) and a 40 lb bag yields 0.3 cubic feet (90 bags per yard).</p></details>
+  <details><summary>Is bagged concrete or ready-mix cheaper?</summary><p>For small jobs under about 1 cubic yard, bagged concrete is usually cheaper and simpler. For larger pours, ready-mix delivered by truck is almost always cheaper per cubic yard and far less work.</p></details>
+  <details><summary>How much waste should I add?</summary><p>Add 5 to 10 percent extra. Uneven ground, spillage and form overruns are normal, and running short mid-pour is worse than having a little left over.</p></details>
+  <details><summary>How do I calculate concrete for a round slab?</summary><p>Volume = 3.14 × radius × radius × thickness. Use the round-slab tab above — enter the diameter and thickness and it does the math.</p></details>
+  <details><summary>How long does concrete take to cure?</summary><p>You can usually walk on it after 24 to 48 hours, but it reaches full strength in about 28 days. Keep it damp for the first week for the strongest result.</p></details>
+</div>
+
+<h2 id="materials">Materials</h2>
+<p>Ready-mix suppliers and bagged concrete are sold by local building-supply stores. Compare the per-yard price from two or three local suppliers before you order — delivery fees vary a lot by distance.</p>
+
+<footer>
+  <p>Free tool. Figures are estimates for planning — confirm the final order quantity with your supplier. Prices vary by region and change over time; update the price field above for a current estimate.</p>
+</footer>
+</div>
+<script>
+let shape = 'rect', units = 'ft';
+function setShape(s){
+  shape = s;
+  document.getElementById('tabRect').classList.toggle('active', s==='rect');
+  document.getElementById('tabRound').classList.toggle('active', s==='round');
+  document.getElementById('rectFields').style.display = s==='rect' ? 'grid' : 'none';
+  document.getElementById('roundFields').style.display = s==='round' ? 'grid' : 'none';
+  document.getElementById('results').classList.remove('show');
+}
+function setUnits(u){
+  units = u;
+  const lu = u==='ft' ? '(ft)' : '(m)';
+  const tu = u==='ft' ? '(in)' : '(cm)';
+  document.getElementById('lenUnit').textContent = lu;
+  document.getElementById('widUnit').textContent = lu;
+  document.getElementById('diaUnit').textContent = lu;
+  document.getElementById('thkUnit').textContent = tu;
+  if (u==='m'){
+    document.getElementById('len').value = 3; document.getElementById('wid').value = 3;
+    document.getElementById('dia').value = 3; document.getElementById('thk').value = 10;
+  } else {
+    document.getElementById('len').value = 10; document.getElementById('wid').value = 10;
+    document.getElementById('dia').value = 10; document.getElementById('thk').value = 4;
+  }
+  document.getElementById('results').classList.remove('show');
+}
+function num(id){ const v = parseFloat(document.getElementById(id).value); return isFinite(v) && v > 0 ? v : 0; }
+function calc(){
+  let cuft = 0;
+  if (shape === 'rect'){
+    if (units === 'ft'){
+      cuft = num('len') * num('wid') * (num('thk') / 12);
+    } else {
+      cuft = num('len') * num('wid') * (num('thk') / 100) * 35.3147;
+    }
+  } else {
+    if (units === 'ft'){
+      const r = num('dia') / 2;
+      cuft = Math.PI * r * r * (num('thk') / 12);
+    } else {
+      const r = num('dia') / 2;
+      cuft = Math.PI * r * r * (num('thk') / 100) * 35.3147;
+    }
+  }
+  if (cuft <= 0){ alert('Please enter measurements greater than zero.'); return; }
+  if (document.getElementById('waste').checked) cuft *= 1.10;
+  const yd = cuft / 27;
+  const cum = cuft * 0.0283168;
+  document.getElementById('yd').textContent = yd.toFixed(2);
+  document.getElementById('cuft').textContent = cuft.toFixed(1);
+  document.getElementById('cum').textContent = cum.toFixed(2);
+  document.getElementById('bag80').textContent = Math.ceil(cuft / 0.6);
+  document.getElementById('bag60').textContent = Math.ceil(cuft / 0.45);
+  document.getElementById('bag40').textContent = Math.ceil(cuft / 0.3);
+  const p = num('price');
+  document.getElementById('cost').textContent = p > 0
+    ? 'Estimated material cost: $' + (yd * p).toFixed(0) + ' at $' + p + ' per cubic yard (before delivery and tax).'
+    : 'Enter a price per cubic yard above to see an estimated material cost.';
+  document.getElementById('results').classList.add('show');
+}
+['len','wid','dia','thk','price','waste'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', ()=>{
+    if (document.getElementById('results').classList.contains('show')) calc();
+  });
+});
+</script>
+</body>
+</html>
