@@ -831,7 +831,7 @@ function calc(fromButton){
   }
   if (freeze){
     const g = units === 'm' ? metricGrade(ptype) : '4,000 PSI (27.6 MPa)';
-    el('coldNote').innerHTML = '<strong>Cold winters where you are?</strong> Order <strong>' + g + ' air-entrained concrete</strong> (about 5–7% air) — it resists freeze-thaw and deicer salt. Don\'t pour when the air is below 40°F' + (units === 'm' ? ' (4°C)' : '') + ' unless your supplier plans cold-weather protection, and keep the slab from freezing for at least 7 days after the pour. Don\'t put deicer salt on it in its first winter. Planning a winter pour? In a freezing climate, December is usually too cold — wait for spring unless your supplier plans full cold-weather protection.';
+    el('coldNote').innerHTML = '<strong>Cold winters where you are?</strong> Order <strong>' + g + ' air-entrained concrete</strong> (about 5–7% air) — it resists freeze-thaw and deicer salt. Don\'t pour when the air is below 40°F' + (units === 'm' ? ' (4°C)' : '') + ' unless your supplier plans cold-weather protection, and keep the slab from freezing for at least 7 days after the pour. Don\'t put deicer salt on it in its first winter. Planning a winter pour? In a freezing climate, ' + (units === 'm' ? 'June and July are usually too cold — wait for spring (September)' : 'December is usually too cold — wait for spring') + ' unless your supplier plans full cold-weather protection.';
   }
   el('coldNote').style.display = freeze ? 'block' : 'none';
   el('hotNote').style.display = hot ? 'block' : 'none';
