@@ -421,7 +421,7 @@
       <li id="needReinf"><strong>Reinforcement:</strong> steel mesh or rebar for driveways and large slabs — ask your supplier what fits the load.</li>
       <li id="needWater" style="display:none"><strong>Water:</strong> about 3 quarts (2.8 L) per 80 lb bag to start, up to about 4.5 quarts total. Too much water weakens the mix — follow the bag.</li>
       <li id="needWeight" style="display:none"><strong>Getting it home:</strong> 16 × 80 lb bags weigh 1,280 lb — check your vehicle's payload before loading, split it over two trips, or have the store deliver.</li>
-      <li><strong>Control joints:</strong> cut joints every 8–12 ft (about every 2.5–3.5 m) so the slab cracks at the joints, not across the middle.</li>
+      <li id="needJoints"><strong>Control joints:</strong> cut joints every 8–12 ft (about every 2.5–3.5 m) so the slab cracks at the joints, not across the middle.</li>
       <li><strong>Slope and drainage:</strong> slope the slab slightly away from the house (about 1–2%) so water runs off instead of pooling.</li>
       <li><strong>Frost depth:</strong> in freezing climates, footings must go below the local frost depth — check your local building code for the depth.</li>
     </ul>
@@ -899,13 +899,54 @@ function calc(fromButton){
     const sheets = Math.ceil(areaSqft / 50);
     el('needReinf').innerHTML = '<strong>Reinforcement:</strong> about ' + sheets + ' sheet' + (sheets > 1 ? 's' : '') + ' of welded wire mesh (standard 5 × 10 ft sheets, 50 sq ft each) to cover ' + Math.round(areaSqft) + ' sq ft — overlap the sheets so the mesh is continuous.';
   }
+  // Control joints, computed from this slab's own size using the rule the
+  // page already states: no panel longer than 12 ft (about 3.5 m). A side
+  // at or under the limit needs no joint; a longer side gets joints spaced
+  // evenly so every panel stays under the limit.
+  const maxGap = units === 'm' ? 3.5 : 12;
+  const gapUnit = units === 'm' ? 'm' : 'ft';
+  const fmtGap = n => (Math.round(n * 10) / 10).toString();
+  const jointsFor = side => {
+    if (side <= maxGap) return null;
+    const n = Math.ceil(side / maxGap) - 1;
+    return {n: n, gap: side / (n + 1)};
+  };
+  const jointPhrase = (sideLen, sideName) => {
+    const j = jointsFor(sideLen);
+    if (!j) return null;
+    if (j.n === 1) return '1 joint across the ' + fmtGap(sideLen) + ' ' + gapUnit + ' ' + sideName + ', about ' + fmtGap(j.gap) + ' ' + gapUnit + ' from each end';
+    return j.n + ' joints across the ' + fmtGap(sideLen) + ' ' + gapUnit + ' ' + sideName + ', about ' + fmtGap(j.gap) + ' ' + gapUnit + ' apart';
+  };
+  let jointText;
+  if (shape === 'rect'){
+    const a = jointPhrase(units === 'm' ? dims.len : dims.len / FT, 'length');
+    const b = jointPhrase(units === 'm' ? dims.wid : dims.wid / FT, 'width');
+    if (!a && !b) jointText = 'none needed — no side is longer than ' + maxGap + ' ' + gapUnit + ', so the slab can be poured in one piece.';
+    else jointText = 'cut ' + [a, b].filter(Boolean).join(' and ') + ', so no panel is longer than ' + maxGap + ' ' + gapUnit + ' and the slab cracks at the joints, not across the middle.';
+  } else {
+    const j = jointsFor(units === 'm' ? dims.dia : dims.dia / FT);
+    if (!j) jointText = 'none needed — the round slab is no wider than ' + maxGap + ' ' + gapUnit + ', so it can be poured in one piece.';
+    else if (j.n === 1) jointText = 'cut 1 joint straight across the middle of the round slab, so no panel is longer than ' + maxGap + ' ' + gapUnit + ' and the slab cracks at the joint, not across the middle.';
+    else jointText = 'cut ' + j.n + ' joints across the round slab, about ' + fmtGap(j.gap) + ' ' + gapUnit + ' apart, so no panel is longer than ' + maxGap + ' ' + gapUnit + ' and the slab cracks at the joints, not across the middle.';
+  }
+  el('needJoints').innerHTML = '<strong>Control joints:</strong> ' + jointText;
   el('needWater').style.display = bagsRoute ? 'block' : 'none';
   el('needWeight').style.display = 'block';
-  el('needWeight').textContent = bagsRoute
-    ? (units === 'm'
-      ? 'Getting it home: ' + buy20 + ' × 20 kg bags weigh ' + (buy20 * 20).toLocaleString('en-US') + ' kg — check your vehicle\'s payload before loading, split it over two trips, or have the store deliver.'
-      : 'Getting it home: ' + buy80 + ' × 80 lb bags weigh ' + (buy80 * 80).toLocaleString('en-US') + ' lb — check your vehicle\'s payload before loading, split it over two trips, or have the store deliver.')
-    : 'Getting it home: a ready-mix truck delivers to the site — make sure it can reach the pour and that the ground can take the weight.';
+  // Getting it home: the bag weight is the site's own computed number. A
+  // load over 1,000 lb (450 kg) is more than a car can carry, so it needs
+  // a truck or trailer, or several trips; a lighter load keeps the old
+  // two-trip wording. On a truck job the bag numbers are still shown as
+  // the fallback, so the bag haul line rides along after the truck line.
+  const bagLb = buy80 * 80, bagKg = buy20 * 20;
+  const bagHeavy = units === 'm' ? bagKg > 450 : bagLb > 1000;
+  const bagHaul = units === 'm'
+    ? 'Getting it home: ' + buy20 + ' × 20 kg bags weigh ' + bagKg.toLocaleString('en-US') + ' kg' + (bagHeavy ? ' — that\'s a truck or trailer load. Check your vehicle\'s payload before loading, split it over several trips, or have the store deliver. A car won\'t carry it.' : ' — check your vehicle\'s payload before loading, split it over two trips, or have the store deliver.')
+    : 'Getting it home: ' + buy80 + ' × 80 lb bags weigh ' + bagLb.toLocaleString('en-US') + ' lb' + (bagHeavy ? ' — that\'s a truck or trailer load. Check your vehicle\'s payload before loading, split it over several trips, or have the store deliver. A car won\'t carry it.' : ' — check your vehicle\'s payload before loading, split it over two trips, or have the store deliver.');
+  const truckHaul = 'Getting it home: a ready-mix truck delivers to the site — make sure it can reach the pour and that the ground can take the weight.';
+  const bagFallbackHaul = units === 'm'
+    ? ' If you buy the bags instead, that\'s ' + buy20 + ' × 20 kg bags weighing ' + bagKg.toLocaleString('en-US') + ' kg — a truck or trailer load. Check your vehicle\'s payload, split it over several trips, or have the store deliver. A car won\'t carry it.'
+    : ' If you buy the bags instead, that\'s ' + buy80 + ' × 80 lb bags weighing ' + bagLb.toLocaleString('en-US') + ' lb — a truck or trailer load. Check your vehicle\'s payload, split it over several trips, or have the store deliver. A car won\'t carry it.';
+  el('needWeight').textContent = bagsRoute ? bagHaul : truckHaul + bagFallbackHaul;
   // Both scripts stay available on truck jobs: the bag script is the
   // fallback for a site a truck can't reach, marked as such.
   el('callBags').style.display = 'block';
