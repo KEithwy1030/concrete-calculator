@@ -231,7 +231,7 @@
       </div>
       <div class="grid" style="margin-top:12px">
         <div><label class="field" for="thk">Thickness <span id="thkUnit">(in)</span></label><input id="thk" type="number" min="0" step="any" value="4"><div class="dim" aria-hidden="true"><span>T</span></div></div>
-        <div><label class="field" for="price">Price per cubic yard ($) — optional</label><input id="price" type="number" min="0" step="any" value="150"><div class="dim" aria-hidden="true"><span>$/YD</span></div></div>
+        <div><label class="field" for="price">Price / cu yd ($) — optional</label><input id="price" type="number" min="0" step="any" value="150"><div class="dim" aria-hidden="true"><span>$/YD</span></div></div>
       </div>
       <label class="check"><input id="waste" type="checkbox"> Add 10% extra for waste and uneven ground</label>
       <button class="btn" type="button" onclick="calc()">Calculate concrete</button>
@@ -365,6 +365,8 @@ function calc(){
     if (document.getElementById('results').classList.contains('show')) calc();
   });
 });
+// Run once on load so the default values show a result immediately.
+calc();
 </script>
 </body>
 </html>
