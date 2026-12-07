@@ -390,7 +390,7 @@ function calc(){
   }
   const p = num('price');
   document.getElementById('cost').textContent = p > 0
-    ? 'Estimated ready-mix material cost: $' + (yd * p).toFixed(0) + ' at $' + p + ' per cubic yard. Excludes delivery, tax and short-load fees. Bagged concrete is priced per bag, so this total does not apply to bags.'
+    ? 'Estimated material cost: $' + (orderYd * p).toFixed(0) + ' — based on the suggested order of ' + orderYd.toFixed(2) + ' cu yd at $' + p + ' per cubic yard. Exact volume is ' + yd.toFixed(2) + ' cu yd; you pay for the rounded-up order quantity. Excludes delivery, tax and short-load fees. Bagged concrete is priced per bag, so this total does not apply to bags.'
     : 'Enter a price per cubic yard above to see an estimated material cost.';
   document.getElementById('results').classList.add('show');
 }
