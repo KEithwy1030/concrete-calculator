@@ -89,6 +89,8 @@
   label.field{display:block;font-size:14px;color:var(--steel);margin-bottom:2px}
   input[type=number]{width:100%;padding:11px 12px;font-size:17px;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--panel-2);border:1px solid var(--field-line);border-radius:4px;margin-top:4px}
   input[type=number]:focus{outline:2px solid var(--yellow);border-color:var(--yellow)}
+  select{width:100%;padding:11px 12px;font-size:17px;color:var(--ink);background:var(--panel-2);border:1px solid var(--field-line);border-radius:4px;margin-top:4px}
+  select:focus{outline:2px solid var(--yellow);border-color:var(--yellow)}
   .dim{position:relative;height:14px;margin-top:8px;border-bottom:1px solid var(--blue)}
   .dim::before,.dim::after{content:"";position:absolute;bottom:-4px;width:1px;height:9px;background:var(--blue)}
   .dim::before{left:0}
@@ -111,6 +113,8 @@
   .res-box{border:1px solid var(--blue);border-radius:4px;padding:12px;text-align:center;background:var(--panel-2)}
   .res-box .n{font-family:var(--mono);font-size:28px;color:var(--ink);font-variant-numeric:tabular-nums}
   .res-box .t{font-size:13px;color:var(--steel)}
+  .res-box.rec{border-color:var(--yellow)}
+  .res-box .rec-tag{font-size:11px;font-weight:700;color:var(--yellow);letter-spacing:.1em}
   .cost{margin-top:16px;border:1px solid var(--yellow);border-radius:4px;padding:12px 14px;font-size:16px;background:color-mix(in srgb, var(--yellow) 8%, transparent)}
   .note{font-size:13px;color:var(--steel);margin-top:10px}
   .order{margin-top:18px;border:1px solid var(--yellow);border-radius:4px;padding:14px 16px;font-size:18px;background:color-mix(in srgb, var(--yellow) 10%, transparent)}
@@ -226,6 +230,7 @@
         <label><input type="radio" name="units" value="ft" checked onchange="setUnits('ft')"> Feet / inches</label>
         <label><input type="radio" name="units" value="m" onchange="setUnits('m')"> Meters / cm</label>
       </div>
+      <div style="margin-bottom:14px"><label class="field" for="ptype">What is it for?</label><select id="ptype"><option value="patio">Patio</option><option value="driveway">Driveway</option><option value="walkway">Walkway</option><option value="shed base">Shed base</option><option value="footing">Footing</option><option value="other project">Other project</option></select></div>
 
       <div class="grid" id="rectFields">
         <div><label class="field" for="len">Length <span id="lenUnit">(ft)</span></label><input id="len" type="number" min="0" step="any" value="10"><div class="dim" aria-hidden="true"><span>L</span></div></div>
@@ -240,6 +245,7 @@
         <div><label class="field" for="price">Price / cu yd ($) — optional</label><input id="price" type="number" min="0" step="any" value="150"><div class="dim" aria-hidden="true"><span>$/YD</span></div></div>
       </div>
       <p class="note" style="margin-top:6px">The default $150 is a rough US reference price for ready-mix (2026) — prices vary a lot by area. Use the quote your supplier gives you.</p>
+      <div style="margin-top:12px"><label class="field" for="bagPrice">Price per 80 lb bag ($) — optional</label><input id="bagPrice" type="number" min="0" step="any" placeholder="store price"><p class="note" style="margin-top:6px">Bagged total = bags × bag price. Leave blank if you don't know it yet — fill in the shelf price at the store.</p></div>
       <label class="check"><input id="waste" type="checkbox" checked> Add 10% extra for waste and uneven ground</label>
       <button class="btn" type="button" onclick="calc()">Calculate concrete</button>
     </div>
@@ -250,20 +256,24 @@
       <p class="panel-head"><span class="n">02 /</span> Result — Takeoff Sheet</p>
       <p class="panel-sub">Cubic yards, bags, and cost for the pour.</p>
       <div class="results" id="results">
-        <div class="order">Suggested order: <b><span id="orderYd">–</span> cu yd</b><span id="orderNote"></span></div>
+        <div class="order" id="orderHero">Suggested order: <b><span id="orderYd">–</span> cu yd</b><span id="orderNote"></span></div>
+        <div class="order" id="bagHero" style="display:none">Buy <b><span id="bagHeroCount">–</span> × 80 lb bags</b><span id="bagHeroNote"></span></div>
+        <p class="note" id="orderSub" style="display:none"></p>
         <p style="margin:18px 0 0;color:var(--steel)">Exact volume</p>
         <div class="big"><span id="yd">–</span> <small>cubic yards</small></div>
         <div style="color:var(--steel)"><span id="cuft">–</span> cubic feet &nbsp;·&nbsp; <span id="cum">–</span> cubic meters</div>
         <div class="truck" id="truckTip" style="display:none"></div>
         <p class="note" style="margin-top:16px">Bag counts — only for small jobs under 1 cu yd:</p>
         <div class="res-grid">
-          <div class="res-box"><div class="n" id="bag80">–</div><div class="t">80 lb bags<br>(0.6 cu ft each)</div></div>
+          <div class="res-box rec"><div class="rec-tag">RECOMMENDED</div><div class="n" id="bag80">–</div><div class="t">80 lb bags<br>(0.6 cu ft each)</div></div>
           <div class="res-box"><div class="n" id="bag60">–</div><div class="t">60 lb bags<br>(0.45 cu ft each)</div></div>
           <div class="res-box"><div class="n" id="bag40">–</div><div class="t">40 lb bags<br>(0.3 cu ft each)</div></div>
         </div>
+        <p class="note" id="bagRecNote"></p>
         <div class="cost" id="cost"></div>
         <p class="note">Bag counts are rounded up — you can't buy part of a bag. Ready-mix is sold by the cubic yard in 0.25 cu yd increments (usually a 1 cu yd minimum); bagged concrete is for small jobs.</p>
         <button class="copybtn" type="button" id="copyBtn" onclick="copyOrder()">Copy order details</button>
+        <p class="note" id="copyPreview" style="margin-top:8px"></p>
       </div>
       <div class="empty" aria-hidden="true">
         <div class="big-mark">–</div>
@@ -273,13 +283,24 @@
 
     <div class="callout" style="margin-top:20px"><strong>Rule of thumb:</strong> under about 1 cubic yard, bags are usually the cheaper and easier option. Over that, a ready-mix truck wins on price and on your back.</div>
 
-    <h2 id="call">What to say when you call the supplier</h2>
-    <ul>
-      <li><strong>Quantity:</strong> "I need <span id="callQty">–</span> cubic yards of ready-mix, rounded up to the nearest quarter yard."</li>
-      <li><strong>Use:</strong> tell them what it's for (patio, driveway, footing) and how thick the slab will be.</li>
-      <li><strong>Strength:</strong> "What strength (PSI) do you recommend for a patio here?" Patios are usually 3,000–4,000 PSI, and 4,000 PSI with air entrainment where winters freeze — confirm with your supplier for your area.</li>
-      <li><strong>Minimums and fees:</strong> "What's your minimum order, and is there a short-load fee? What does delivery cost?"</li>
-    </ul>
+    <h2 id="call">What to say</h2>
+    <div id="callBags">
+      <p><strong>Buying bags at the store, say this:</strong></p>
+      <ul>
+        <li><strong>Bags:</strong> "I need <span id="callBag80">–</span> × 80 lb bags of concrete mix for a <span class="callType">patio</span>, <span id="callThk">–</span> thick — plus one extra bag spare."</li>
+        <li><strong>Strength:</strong> "What strength (PSI) do you recommend for a <span class="callType">patio</span> here?" Patios and shed bases are usually 3,000–4,000 PSI — ask the store what's right for your area.</li>
+        <li><strong>Brand:</strong> "Which brand do you carry, and does it need anything added — or just water?"</li>
+      </ul>
+    </div>
+    <div id="callTruck" style="display:none">
+      <p><strong>When you call the ready-mix supplier, say this:</strong></p>
+      <ul>
+        <li><strong>Quantity:</strong> "I need <span id="callQty">–</span> cubic yards of ready-mix, rounded up to the nearest quarter yard."</li>
+        <li><strong>Use:</strong> tell them what it's for (a <span class="callType">patio</span>) and how thick the slab will be.</li>
+        <li><strong>Strength:</strong> "What strength (PSI) do you recommend for a <span class="callType">patio</span> here?" Patios and shed bases are usually 3,000–4,000 PSI — ask your supplier what's right for your area.</li>
+        <li><strong>Minimums and fees:</strong> "What's your minimum order, and is there a short-load fee? What does delivery cost?"</li>
+      </ul>
+    </div>
 
     <h2 id="how">How the math works</h2>
     <p>Volume = length × width × thickness. One cubic yard = 27 cubic feet = 0.765 cubic meters.</p>
@@ -292,12 +313,13 @@
     <h3>Common slab sizes</h3>
     <table class="blueprint-table">
       <tr><th>Project</th><th>Size</th><th>Thickness</th><th>Concrete needed</th></tr>
-      <tr><td>Small patio</td><td class="num">10 × 10 ft</td><td class="num">4 in</td><td class="num">1.23 cu yd (56 × 80 lb bags)</td></tr>
-      <tr><td>Walkway</td><td class="num">3 × 20 ft</td><td class="num">4 in</td><td class="num">0.74 cu yd (34 × 80 lb bags)</td></tr>
-      <tr><td>Driveway (1 car)</td><td class="num">10 × 20 ft</td><td class="num">5 in</td><td class="num">3.09 cu yd — order ready-mix</td></tr>
-      <tr><td>Shed base</td><td class="num">8 × 10 ft</td><td class="num">4 in</td><td class="num">0.99 cu yd (45 × 80 lb bags)</td></tr>
+      <tr><td>Small patio</td><td class="num">10 × 10 ft</td><td class="num">4 in</td><td class="num">1.36 cu yd (62 × 80 lb bags)</td></tr>
+      <tr><td>Walkway</td><td class="num">3 × 20 ft</td><td class="num">4 in</td><td class="num">0.81 cu yd (37 × 80 lb bags)</td></tr>
+      <tr><td>Driveway (1 car)</td><td class="num">10 × 20 ft</td><td class="num">5 in</td><td class="num">3.40 cu yd — order ready-mix</td></tr>
+      <tr><td>Shed base</td><td class="num">8 × 10 ft</td><td class="num">4 in</td><td class="num">1.09 cu yd (49 × 80 lb bags)</td></tr>
+      <tr><td>Small shed base</td><td class="num">4 × 6 ft</td><td class="num">4 in</td><td class="num">0.33 cu yd (15 × 80 lb bags)</td></tr>
     </table>
-    <p class="note">Table figures are without waste allowance. Add 10% in the calculator for real-world pours.</p>
+    <p class="note">Table figures include the 10% waste allowance — the same basis the calculator uses. Bag counts are rounded up.</p>
 
     <h2 id="faq">Frequently asked questions</h2>
     <div class="faq">
@@ -310,12 +332,24 @@
     </div>
 
     <h2 id="materials">Materials</h2>
-    <p>Ready-mix suppliers and bagged concrete are sold by local building-supply stores. Compare the per-yard price from two or three local suppliers before you order — delivery fees vary a lot by distance.</p>
+    <div id="matBags">
+      <p><strong>Bagged shopping list — take this to the store:</strong></p>
+      <ul>
+        <li><strong>Bags:</strong> <span id="matBag80">–</span> × 80 lb bags of concrete mix (plus 1 extra bag spare).</li>
+        <li><strong>Strength:</strong> ask the store what PSI to use for your project — patios and shed bases are usually 3,000–4,000 PSI.</li>
+        <li><strong>Water:</strong> follow the mixing instructions on the bag — add water a little at a time until it holds its shape.</li>
+        <li><strong>Tools:</strong> wheelbarrow, hoe or shovel, and a mixing tub. For more than a few bags, rent a small mixer — your back will thank you.</li>
+      </ul>
+    </div>
+    <div id="matTruck" style="display:none">
+      <p>Ready-mix suppliers and bagged concrete are sold by local building-supply stores. Compare the per-yard price from two or three local suppliers before you order — delivery fees vary a lot by distance.</p>
+    </div>
   </div>
 </div>
 
 <footer>
-  <p>Free tool. Figures are estimates for planning — confirm the final order quantity with your supplier. Prices vary by region and change over time; update the price field above for a current estimate.</p>
+  <p id="footBags">Free tool. Figures are estimates for planning — buy by the bag count at the store. Prices vary by region and change over time; update the price fields above for a current estimate.</p>
+  <p id="footTruck" style="display:none">Free tool. Figures are estimates for planning — confirm the final order quantity with your supplier. Prices vary by region and change over time; update the price field above for a current estimate.</p>
 </footer>
 </div>
 <script>
@@ -378,9 +412,29 @@ function calc(){
     : ' (no waste added — check the 10% waste box above, then round up to the nearest 0.25 cu yd)';
   document.getElementById('callQty').textContent = orderYd.toFixed(2);
   const bag80 = Math.ceil(cuft / 0.6);
+  const bag60 = Math.ceil(cuft / 0.45);
+  const bag40 = Math.ceil(cuft / 0.3);
   document.getElementById('bag80').textContent = bag80;
-  document.getElementById('bag60').textContent = Math.ceil(cuft / 0.45);
-  document.getElementById('bag40').textContent = Math.ceil(cuft / 0.3);
+  document.getElementById('bag60').textContent = bag60;
+  document.getElementById('bag40').textContent = bag40;
+  const bagsRoute = yd <= 1;
+  const ptype = document.getElementById('ptype').value;
+  const thkTxt = num('thk') + ' ' + (units === 'ft' ? 'in' : 'cm');
+  document.querySelectorAll('.callType').forEach(el => { el.textContent = ptype; });
+  document.getElementById('callThk').textContent = thkTxt;
+  document.getElementById('callBag80').textContent = bag80;
+  document.getElementById('bagHeroCount').textContent = bag80;
+  document.getElementById('bagHeroNote').textContent = ' — ' + (bag80 * 80).toLocaleString('en-US') + ' lb total. Buy 1 extra bag spare.';
+  document.getElementById('bagHero').style.display = bagsRoute ? 'block' : 'none';
+  document.getElementById('orderHero').style.display = bagsRoute ? 'none' : 'block';
+  const orderSub = document.getElementById('orderSub');
+  if (bagsRoute){
+    orderSub.style.display = 'block';
+    orderSub.textContent = 'Ready-mix would be ' + orderYd.toFixed(2) + ' cu yd — buy by the bag count instead, ignore that number. Ready-mix is usually a 1 cu yd minimum, so a ' + orderYd.toFixed(2) + ' cu yd order may be billed as 1 cu yd.';
+  } else {
+    orderSub.style.display = 'none';
+  }
+  document.getElementById('bagRecNote').textContent = '80 lb bags are the default pick — fewest bags to carry. ' + bag80 + ' × 80 lb = ' + (bag80 * 80).toLocaleString('en-US') + ' lb total. Buy 1 extra bag spare: running short mid-pour is worse than having one bag left over.';
   const tip = document.getElementById('truckTip');
   if (yd > 1){
     tip.style.display = 'block';
@@ -389,19 +443,48 @@ function calc(){
     tip.style.display = 'none';
   }
   const p = num('price');
-  document.getElementById('cost').textContent = p > 0
-    ? 'Estimated material cost: $' + (orderYd * p).toFixed(0) + ' — based on the suggested order of ' + orderYd.toFixed(2) + ' cu yd at $' + p + ' per cubic yard. Exact volume is ' + yd.toFixed(2) + ' cu yd; you pay for the rounded-up order quantity. Excludes delivery, tax and short-load fees. Bagged concrete is priced per bag, so this total does not apply to bags.'
-    : 'Enter a price per cubic yard above to see an estimated material cost.';
+  const bp = num('bagPrice');
+  const costEl = document.getElementById('cost');
+  if (bagsRoute){
+    const rmCost = p > 0 ? ' Ready-mix would be $' + (orderYd * p).toFixed(0) + ' for ' + orderYd.toFixed(2) + ' cu yd at $' + p + ' per cubic yard — that price does not apply to bags.' : '';
+    costEl.textContent = bp > 0
+      ? 'Bagged total: $' + (bag80 * bp).toFixed(0) + ' — ' + bag80 + ' × 80 lb bags at $' + bp + ' per bag.' + rmCost
+      : 'Bagged total: enter a price per 80 lb bag above to see the bagged total.' + rmCost;
+  } else {
+    costEl.textContent = p > 0
+      ? 'Estimated material cost: $' + (orderYd * p).toFixed(0) + ' — based on the suggested order of ' + orderYd.toFixed(2) + ' cu yd at $' + p + ' per cubic yard. Exact volume is ' + yd.toFixed(2) + ' cu yd; you pay for the rounded-up order quantity. Excludes delivery, tax and short-load fees. Bagged concrete is priced per bag, so this total does not apply to bags.'
+      : 'Enter a price per cubic yard above to see an estimated material cost.';
+  }
+  document.getElementById('callBags').style.display = bagsRoute ? 'block' : 'none';
+  document.getElementById('callTruck').style.display = bagsRoute ? 'none' : 'block';
+  document.getElementById('matBags').style.display = bagsRoute ? 'block' : 'none';
+  document.getElementById('matTruck').style.display = bagsRoute ? 'none' : 'block';
+  document.getElementById('footBags').style.display = bagsRoute ? 'block' : 'none';
+  document.getElementById('footTruck').style.display = bagsRoute ? 'none' : 'block';
+  document.getElementById('matBag80').textContent = bag80;
+  document.getElementById('copyPreview').textContent = 'Will copy: ' + copyText();
   document.getElementById('results').classList.add('show');
 }
-function copyOrder(){
+function copyText(){
   const order = document.getElementById('orderYd').textContent;
   const b80 = document.getElementById('bag80').textContent;
   const b60 = document.getElementById('bag60').textContent;
   const b40 = document.getElementById('bag40').textContent;
   const waste = document.getElementById('waste').checked;
-  const text = 'Order ' + order + ' cu yd of ready-mix concrete' + (waste ? ' (includes 10% waste' : ' (no waste added') + ', rounded up to the nearest 0.25 cu yd). If bagging it instead: ' + b80 + ' x 80 lb bags, ' + b60 + ' x 60 lb bags, ' + b40 + ' x 40 lb bags.';
-  const done = ()=>{ const b = document.getElementById('copyBtn'); b.textContent = 'Copied!'; setTimeout(()=>{ b.textContent = 'Copy order details'; }, 2000); };
+  const yd = parseFloat(document.getElementById('yd').textContent) || 0;
+  const ptype = document.getElementById('ptype').value;
+  if (yd <= 1){
+    return 'Buy ' + b80 + ' x 80 lb bags of concrete mix (' + (parseInt(b80, 10) * 80).toLocaleString('en-US') + ' lb total) for a ' + ptype + ', plus 1 extra bag spare' + (waste ? ' (includes 10% waste).' : '.') + ' Ready-mix would be ' + order + ' cu yd — ignore if buying bags.';
+  }
+  return 'Order ' + order + ' cu yd of ready-mix concrete' + (waste ? ' (includes 10% waste' : ' (no waste added') + ', rounded up to the nearest 0.25 cu yd). If bagging it instead: ' + b80 + ' x 80 lb bags, ' + b60 + ' x 60 lb bags, ' + b40 + ' x 40 lb bags.';
+}
+function copyOrder(){
+  const text = copyText();
+  const yd = parseFloat(document.getElementById('yd').textContent) || 0;
+  const summary = yd <= 1
+    ? 'Copied: ' + document.getElementById('bag80').textContent + ' × 80 lb bags'
+    : 'Copied: order ' + document.getElementById('orderYd').textContent + ' cu yd ready-mix';
+  const done = ()=>{ const b = document.getElementById('copyBtn'); b.textContent = summary; setTimeout(()=>{ b.textContent = 'Copy order details'; }, 3000); };
   const fallback = ()=>{
     const ta = document.createElement('textarea');
     ta.value = text; document.body.appendChild(ta); ta.select();
@@ -411,10 +494,13 @@ function copyOrder(){
   if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done).catch(fallback); }
   else { fallback(); }
 }
-['len','wid','dia','thk','price','waste'].forEach(id=>{
+['len','wid','dia','thk','price','bagPrice','waste'].forEach(id=>{
   document.getElementById(id).addEventListener('input', ()=>{
     if (document.getElementById('results').classList.contains('show')) calc();
   });
+});
+document.getElementById('ptype').addEventListener('change', ()=>{
+  if (document.getElementById('results').classList.contains('show')) calc();
 });
 // Run once on load so the default values show a result immediately.
 calc();
