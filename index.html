@@ -170,7 +170,7 @@
 {"@type":"Question","name":"Is bagged concrete or ready-mix cheaper?","acceptedAnswer":{"@type":"Answer","text":"For small jobs under about 1 cubic yard, bagged concrete is usually cheaper and simpler. For larger pours, ready-mix delivered by truck is almost always cheaper per cubic yard and far less work."}},
 {"@type":"Question","name":"How much waste should I add?","acceptedAnswer":{"@type":"Answer","text":"Add 10 percent extra. Uneven ground, spillage and form overruns are normal, and running short mid-pour is worse than having a little left over."}},
 {"@type":"Question","name":"How do I calculate concrete for a round slab?","acceptedAnswer":{"@type":"Answer","text":"Volume = 3.14 x radius x radius x thickness. This calculator has a round-slab mode that does it for you — enter the diameter and thickness."}},
-{"@type":"Question","name":"What if it freezes where I live?","acceptedAnswer":{"@type":"Answer","text":"Order air-entrained concrete (about 5 to 7 percent air) rated for the job — 4,000 PSI in the US, N25 in Australia. It resists freeze-thaw and deicer salt. Do not pour when the air is below 40 degrees F (4 degrees C) unless your supplier plans cold-weather protection, and keep the slab from freezing for at least 7 days after the pour. Do not put deicer salt on it in its first winter."}},
+{"@type":"Question","name":"What if it freezes where I live?","acceptedAnswer":{"@type":"Answer","text":"Order air-entrained concrete (about 5 to 7 percent air) rated for the job — 4,000 PSI in the US, and N20 or N25 in Australia depending on the job (patios, walkways and shed bases N20; driveways and garage floors N25). It resists freeze-thaw and deicer salt. Do not pour when the air is below 40 degrees F (4 degrees C) unless your supplier plans cold-weather protection, and keep the slab from freezing for at least 7 days after the pour. Do not put deicer salt on it in its first winter."}},
 {"@type":"Question","name":"What if it gets very hot where I live?","acceptedAnswer":{"@type":"Answer","text":"Pour between 6 and 9 in the morning, keep the surface damp or covered for at least 7 days, and shade the slab from sun and wind — heat and wind dry the surface fast and can crack it while it is still plastic. Don't pour in the middle of a hot day, and ask your supplier about a retarder and a curing compound — and to keep the mix below 95°F (35°C) when it leaves the truck."}}
 ]}
 </script>
@@ -336,6 +336,7 @@
         <li id="callBagHeat" style="display:none"><strong>Hot weather:</strong> "It's going to be hot — can we pour between 6 and 9 in the morning, and do I need a retarder or a curing compound? Keep the mix below 95°F (35°C), and I'll keep the surface damp or covered for at least 7 days."</li>
         <li><strong>Brand:</strong> "Which brand do you carry, and does it need anything added — or just water?"</li>
       </ul>
+      <button class="copybtn" type="button" id="copyBagBtn" onclick="copyBagScript()" style="display:none">Copy bag script</button>
     </div>
     <div id="callTruck" style="display:none">
       <p><strong>When you call the ready-mix supplier, say this:</strong></p>
@@ -586,7 +587,7 @@ function updateFaq(){
   // grade a supplier sells) or that a driveway is 5–6 in thick.
   const fz = el('faqFreezeText');
   if (fz) fz.textContent = units === 'm'
-    ? 'Order N25 air-entrained concrete (about 5–7% air) — it resists freeze-thaw and deicer salt. Don\'t pour when the air is below 4°C unless your supplier plans cold-weather protection, and keep the slab from freezing for at least 7 days after the pour. Don\'t put deicer salt on it in its first winter.'
+    ? 'Order ' + metricGrade(el('ptype').value) + ' air-entrained concrete (about 5–7% air) — it resists freeze-thaw and deicer salt. Don\'t pour when the air is below 4°C unless your supplier plans cold-weather protection, and keep the slab from freezing for at least 7 days after the pour. Don\'t put deicer salt on it in its first winter.'
     : 'Order 4,000 PSI (27.6 MPa) air-entrained concrete (about 5–7% air) — it resists freeze-thaw and deicer salt. Don\'t pour when the air is below 40°F unless your supplier plans cold-weather protection, and keep the slab from freezing for at least 7 days after the pour. Don\'t put deicer salt on it in its first winter.';
   const th = el('faqThickText');
   if (th) th.textContent = units === 'm'
@@ -739,15 +740,17 @@ function calc(fromButton){
   // in the section head instead of having the whole section deleted.
   el('bagSection').style.display = 'block';
   el('bagSectionHead').textContent = bagsRoute
-    ? 'Bag counts — only for small jobs under 1 cu yd:'
-    : 'Bag counts — over 1 cu yd, hand-mixing isn\'t realistic, but if a truck can\'t reach the site, here are the numbers:';
+    ? (units === 'm' ? 'Bag counts — only for small jobs under 0.75 m³:' : 'Bag counts — only for small jobs under 1 cu yd:')
+    : (units === 'm' ? 'Bag counts — over 0.75 m³, hand-mixing isn\'t realistic, but if a truck can\'t reach the site, here are the numbers:' : 'Bag counts — over 1 cu yd, hand-mixing isn\'t realistic, but if a truck can\'t reach the site, here are the numbers:');
   const tip = el('truckTip');
   const cmp = el('bagCompare');
   const bp = Math.round(num('bagPrice') * 100) / 100;
   const bpDef = Math.abs(bp - 6.47) < 0.005;
   if (yd > 1){
     tip.style.display = 'block';
-    tip.innerHTML = '<strong>Order ready-mix by truck:</strong> over 1 cubic yard, mixing bagged concrete by hand isn\'t realistic — a truck is cheaper per yard and far less work.';
+    tip.innerHTML = units === 'm'
+      ? '<strong>Order ready-mix by truck:</strong> over 0.75 cubic meters, mixing bagged concrete by hand isn\'t realistic — a truck is cheaper per cubic meter and far less work.'
+      : '<strong>Order ready-mix by truck:</strong> over 1 cubic yard, mixing bagged concrete by hand isn\'t realistic — a truck is cheaper per yard and far less work.';
     cmp.style.display = 'block';
     // Metric leads with the 20 kg bags an Australian buyer can actually
     // buy; the US 80 lb bags come second. Default prices are USD; a price
@@ -884,7 +887,9 @@ function calc(fromButton){
   // Gravel base quantity, from the slab's own area at the 4 in / 100 mm
   // depth the page already states — no new specification.
   const areaM2 = shape === 'rect' ? dims.len * dims.wid : Math.PI * Math.pow(dims.dia / 2, 2);
-  const gravelM3 = areaM2 * 0.1016;
+  // Metric labels the base 100 mm deep, so metric gravel is computed at
+  // exactly 100 mm; imperial keeps the 4 in (101.6 mm) the page states.
+  const gravelM3 = areaM2 * (units === 'm' ? 0.10 : 0.1016);
   const gravelYd = gravelM3 / 0.764555;
   el('needGravel').innerHTML = '<strong>Gravel base:</strong> about ' + (units === 'm' ? gravelM3.toFixed(2) + ' m³ (' + gravelYd.toFixed(2) + ' cu yd)' : gravelYd.toFixed(2) + ' cu yd (' + gravelM3.toFixed(2) + ' m³)') + ' of compacted gravel under the slab, typically ' + (units === 'm' ? '100 mm' : '4 in') + ' deep — it drains water and stops the slab cracking as the ground moves.';
   const areaSqft = areaM2 / 0.092903;
@@ -897,7 +902,12 @@ function calc(fromButton){
     el('needReinf').innerHTML = '<strong>Reinforcement:</strong> about ' + sheets + ' sheet' + (sheets > 1 ? 's' : '') + ' of ' + meshGrade + ' steel mesh (standard 6.0 × 2.4 m sheets) to cover ' + areaM2.toFixed(1) + ' m² — overlap the sheets so the mesh is continuous.';
   } else {
     const sheets = Math.ceil(areaSqft / 50);
-    el('needReinf').innerHTML = '<strong>Reinforcement:</strong> about ' + sheets + ' sheet' + (sheets > 1 ? 's' : '') + ' of welded wire mesh (standard 5 × 10 ft sheets, 50 sq ft each) to cover ' + Math.round(areaSqft) + ' sq ft — overlap the sheets so the mesh is continuous.';
+    // US mesh style by job (ASTM A1064 naming): the light 6×6 W1.4
+    // (10/10) is the usual pick for patios and walks, the heavier 6×6
+    // W2.9 (6/6) for driveways and garage floors — mirrors the metric
+    // SL grades above.
+    const meshStyle = (ptype === 'driveway' || ptype === 'garage floor') ? '6×6 W2.9 (6/6)' : '6×6 W1.4 (10/10)';
+    el('needReinf').innerHTML = '<strong>Reinforcement:</strong> about ' + sheets + ' sheet' + (sheets > 1 ? 's' : '') + ' of ' + meshStyle + ' welded wire mesh (standard 5 × 10 ft sheets, 50 sq ft each) to cover ' + Math.round(areaSqft) + ' sq ft — overlap the sheets so the mesh is continuous.';
   }
   // Control joints, computed from this slab's own size using the rule the
   // page already states: no panel longer than 12 ft (about 3.5 m). A side
@@ -922,7 +932,7 @@ function calc(fromButton){
     const a = jointPhrase(units === 'm' ? dims.len : dims.len / FT, 'length');
     const b = jointPhrase(units === 'm' ? dims.wid : dims.wid / FT, 'width');
     if (!a && !b) jointText = 'none needed — no side is longer than ' + maxGap + ' ' + gapUnit + ', so the slab can be poured in one piece.';
-    else jointText = 'cut ' + [a, b].filter(Boolean).join(' and ') + ', so no panel is longer than ' + maxGap + ' ' + gapUnit + ' and the slab cracks at the joints, not across the middle.';
+    else jointText = 'cut ' + [a, b].filter(Boolean).join(', and ') + ', so no panel is longer than ' + maxGap + ' ' + gapUnit + ' and the slab cracks at the joints, not across the middle.';
   } else {
     const j = jointsFor(units === 'm' ? dims.dia : dims.dia / FT);
     if (!j) jointText = 'none needed — the round slab is no wider than ' + maxGap + ' ' + gapUnit + ', so it can be poured in one piece.';
@@ -950,6 +960,7 @@ function calc(fromButton){
   // Both scripts stay available on truck jobs: the bag script is the
   // fallback for a site a truck can't reach, marked as such.
   el('callBags').style.display = 'block';
+  el('copyBagBtn').style.display = bagsRoute ? 'none' : 'inline-block';
   el('callBagsHead').innerHTML = bagsRoute
     ? '<strong>Buying bags at the store, say this:</strong>'
     : '<strong>Buying bags instead — only if a truck can\'t reach the site, say this:</strong>';
@@ -969,26 +980,28 @@ function calc(fromButton){
     ? 'Bag counts are rounded up — you can\'t buy part of a bag, and the counts above already include 1 spare. Ready-mix is sold by the cubic meter in 0.25 m³ steps (usually a 1 m³ minimum); bagged concrete is for small jobs.'
     : 'Bag counts are rounded up — you can\'t buy part of a bag, and the counts above already include 1 spare. Ready-mix is sold by the cubic yard in 0.25 cu yd increments (usually a 1 cu yd minimum); bagged concrete is for small jobs.';
   last = {bagsRoute, buy80, bag80, buy60, buy40, bag20need, buy20, orderYd, orderM3, orderM3fromYd, exactYd, exactCuft, exactCum, cuft, yd, cum, ptype, dimsTxt, thkTxt, freeze, hot, wasteOn, p, bp, bp20, pIsDef, bpDef};
-  el('copyPreview').textContent = 'Will copy: ' + copyText();
+  el('copyPreview').textContent = 'Will copy (' + (bagsRoute ? 'bag order' : 'truck order') + '): ' + copyText();
   el('results').classList.add('show');
 }
-function copyText(){
+function bagText(){
   const L = last;
   if (!L.ptype) return '';
-  if (L.bagsRoute){
-    let t;
-    if (units === 'm'){
-      const g = (L.ptype==='driveway'||L.ptype==='garage floor') ? 'N25 (25 MPa)' : 'N20 (20 MPa)';
-      t = 'Buy ' + L.buy20 + ' x 20 kg bags of concrete mix (' + (L.buy20 * 20).toLocaleString('en-US') + ' kg total — ' + L.bag20need + ' bags + 1 spare) for a ' + L.dimsTxt + ' ' + ptypeName(L.ptype) + ', ' + L.thkTxt + ' thick. Check the grade on the bag — for this job you need ' + g + '.' + (L.freeze ? ' The bag must say air-entrained — if the bags on the shelf don\'t say that, ask the store.' : '');
-      if (L.bp20 > 0) t += ' Bagged total about $' + m0(L.buy20 * L.bp20) + ' (in the currency you entered) at $' + L.bp20.toFixed(2) + ' per 20 kg bag, before tax and delivery.';
-    } else {
-      t = 'Buy ' + L.buy80 + ' x 80 lb bags of concrete mix (' + (L.buy80 * 80).toLocaleString('en-US') + ' lb total — ' + L.bag80 + ' bags + 1 spare) for a ' + L.dimsTxt + ' ' + ptypeName(L.ptype) + ', ' + L.thkTxt + ' thick. Bagged 80 lb mix is rated 4,000 PSI (27.6 MPa) at 28 days, inside the usual 3,000–4,000 PSI range — check the bag.' + (L.freeze ? ' The bag must say air-entrained — if the bags on the shelf don\'t say that, ask the store.' : '');
-      if (L.bp > 0) t += ' Bagged total about $' + m0(L.buy80 * L.bp) + (L.bpDef ? ' USD' : '') + ' at $' + L.bp.toFixed(2) + (L.bpDef ? ' USD' : '') + ' per bag' + (L.bpDef ? '' : ' (in the currency you entered)') + ', before tax and delivery.';
-    }
-    if (L.hot) t += ' Hot weather: ask for an early-morning pour (6–9 AM), a retarder and a curing compound — keep the mix below 95°F (35°C) — and keep the surface damp or covered for at least 7 days.';
-    t += L.wasteOn ? ' (Includes 10% waste.)' : ' (No waste added.)';
-    return t;
+  let t;
+  if (units === 'm'){
+    const g = (L.ptype==='driveway'||L.ptype==='garage floor') ? 'N25 (25 MPa)' : 'N20 (20 MPa)';
+    t = 'Buy ' + L.buy20 + ' x 20 kg bags of concrete mix (' + (L.buy20 * 20).toLocaleString('en-US') + ' kg total — ' + L.bag20need + ' bags + 1 spare) for a ' + L.dimsTxt + ' ' + ptypeName(L.ptype) + ', ' + L.thkTxt + ' thick. Check the grade on the bag — for this job you need ' + g + '.' + (L.freeze ? ' The bag must say air-entrained — if the bags on the shelf don\'t say that, ask the store.' : '');
+    if (L.bp20 > 0) t += ' Bagged total about $' + m0(L.buy20 * L.bp20) + ' (in the currency you entered) at $' + L.bp20.toFixed(2) + ' per 20 kg bag, before tax and delivery.';
+  } else {
+    t = 'Buy ' + L.buy80 + ' x 80 lb bags of concrete mix (' + (L.buy80 * 80).toLocaleString('en-US') + ' lb total — ' + L.bag80 + ' bags + 1 spare) for a ' + L.dimsTxt + ' ' + ptypeName(L.ptype) + ', ' + L.thkTxt + ' thick. Bagged 80 lb mix is rated 4,000 PSI (27.6 MPa) at 28 days, inside the usual 3,000–4,000 PSI range — check the bag.' + (L.freeze ? ' The bag must say air-entrained — if the bags on the shelf don\'t say that, ask the store.' : '');
+    if (L.bp > 0) t += ' Bagged total about $' + m0(L.buy80 * L.bp) + (L.bpDef ? ' USD' : '') + ' at $' + L.bp.toFixed(2) + (L.bpDef ? ' USD' : '') + ' per bag' + (L.bpDef ? '' : ' (in the currency you entered)') + ', before tax and delivery.';
   }
+  if (L.hot) t += ' Hot weather: ask for an early-morning pour (6–9 AM), a retarder and a curing compound — keep the mix below 95°F (35°C) — and keep the surface damp or covered for at least 7 days.';
+  t += L.wasteOn ? ' (Includes 10% waste.)' : ' (No waste added.)';
+  return t;
+}
+function truckText(){
+  const L = last;
+  if (!L.ptype) return '';
   const po = psiOrder(L.ptype, L.freeze);
   let t;
   if (units === 'm'){
@@ -1002,12 +1015,13 @@ function copyText(){
   t += L.wasteOn ? ' (Includes 10% waste, rounded up to the nearest 0.25 ' + (units === 'm' ? 'm³' : 'cu yd') + '.)' : ' (No waste added.)';
   return t;
 }
-function copyOrder(){
-  const text = copyText();
-  const summary = last.bagsRoute
-    ? (units === 'm' ? 'Copied: ' + last.buy20 + ' × 20 kg bags' : 'Copied: ' + last.buy80 + ' × 80 lb bags')
-    : (units === 'm' ? 'Copied: order ' + last.orderM3.toFixed(2) + ' m³ ready-mix' : 'Copied: order ' + last.orderYd.toFixed(2) + ' cu yd ready-mix');
-  const done = ()=>{ const b = el('copyBtn'); b.textContent = summary; setTimeout(()=>{ b.textContent = 'Copy order details'; }, 3000); };
+function copyText(){
+  const L = last;
+  if (!L.ptype) return '';
+  return L.bagsRoute ? bagText() : truckText();
+}
+function doCopy(text, btn, summary, label){
+  const done = ()=>{ btn.textContent = summary; setTimeout(()=>{ btn.textContent = label; }, 3000); };
   const fallback = ()=>{
     const ta = document.createElement('textarea');
     ta.value = text; document.body.appendChild(ta); ta.select();
@@ -1016,6 +1030,19 @@ function copyOrder(){
   };
   if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done).catch(fallback); }
   else { fallback(); }
+}
+function copyOrder(){
+  const summary = last.bagsRoute
+    ? (units === 'm' ? 'Copied: ' + last.buy20 + ' × 20 kg bags' : 'Copied: ' + last.buy80 + ' × 80 lb bags')
+    : (units === 'm' ? 'Copied: order ' + last.orderM3.toFixed(2) + ' m³ ready-mix' : 'Copied: order ' + last.orderYd.toFixed(2) + ' cu yd ready-mix');
+  doCopy(copyText(), el('copyBtn'), summary, 'Copy order details');
+}
+function copyBagScript(){
+  // On a truck job the main copy button copies the truck order, so the
+  // bag script — the fallback for a site a truck can't reach — gets its
+  // own copy button. On a bag job the main button already copies it.
+  const summary = units === 'm' ? 'Copied: ' + last.buy20 + ' × 20 kg bags' : 'Copied: ' + last.buy80 + ' × 80 lb bags';
+  doCopy(bagText(), el('copyBagBtn'), summary, 'Copy bag script');
 }
 ['len','wid','dia','thk','price','bagPrice','bag20Price'].forEach(id=>{
   el(id).addEventListener('input', ()=>{
