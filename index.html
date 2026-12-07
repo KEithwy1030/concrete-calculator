@@ -19,7 +19,7 @@
 <style>
   :root{
     --bg:#23262B; --panel:#282C31; --panel-2:#1E2126; --dark:#14161A;
-    --ink:#F2F0EB; --steel:#9AA3AD; --yellow:#FFC400; --blue:#5B8DB8;
+    --ink:#F2F0EB; --steel:#B7BFC8; --yellow:#FFC400; --blue:#5B8DB8;
     --line:#3A4149; --gridline:#2C3540; --gridline-2:#333D49; --field-line:#4A5560;
     --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
   }
@@ -113,6 +113,12 @@
   .res-box .t{font-size:13px;color:var(--steel)}
   .cost{margin-top:16px;border:1px solid var(--yellow);border-radius:4px;padding:12px 14px;font-size:16px;background:color-mix(in srgb, var(--yellow) 8%, transparent)}
   .note{font-size:13px;color:var(--steel);margin-top:10px}
+  .order{margin-top:18px;border:1px solid var(--yellow);border-radius:4px;padding:14px 16px;font-size:18px;background:color-mix(in srgb, var(--yellow) 10%, transparent)}
+  .order b{color:var(--yellow)}
+  .truck{margin-top:16px;border:1px solid var(--blue);border-radius:4px;padding:12px 14px;font-size:15px;background:color-mix(in srgb, var(--blue) 10%, transparent)}
+  .truck strong{color:var(--yellow)}
+  .copybtn{margin-top:12px;padding:10px 16px;background:transparent;color:var(--ink);border:1px solid var(--field-line);border-radius:4px;cursor:pointer;font-family:"IBM Plex Sans",sans-serif;font-size:14px;font-weight:600}
+  .copybtn:hover{border-color:var(--yellow);color:var(--yellow)}
 
   /* ---- right column content ---- */
   section[id]{scroll-margin-top:16px}
@@ -148,7 +154,7 @@
 {"@type":"Question","name":"How thick should a concrete slab be?","acceptedAnswer":{"@type":"Answer","text":"A patio or walkway is usually 4 inches thick. A driveway or garage floor that carries vehicles should be 5 to 6 inches. Always check your local building code."}},
 {"@type":"Question","name":"How many 80 lb bags of concrete make a cubic yard?","acceptedAnswer":{"@type":"Answer","text":"One 80 lb bag yields about 0.6 cubic feet, so it takes 45 bags to make one cubic yard (27 cubic feet). A 60 lb bag yields 0.45 cubic feet (60 bags per yard) and a 40 lb bag yields 0.3 cubic feet (90 bags per yard)."}},
 {"@type":"Question","name":"Is bagged concrete or ready-mix cheaper?","acceptedAnswer":{"@type":"Answer","text":"For small jobs under about 1 cubic yard, bagged concrete is usually cheaper and simpler. For larger pours, ready-mix delivered by truck is almost always cheaper per cubic yard and far less work."}},
-{"@type":"Question","name":"How much waste should I add?","acceptedAnswer":{"@type":"Answer","text":"Add 5 to 10 percent extra. Uneven ground, spillage and form overruns are normal, and running short mid-pour is worse than having a little left over."}},
+{"@type":"Question","name":"How much waste should I add?","acceptedAnswer":{"@type":"Answer","text":"Add 10 percent extra. Uneven ground, spillage and form overruns are normal, and running short mid-pour is worse than having a little left over."}},
 {"@type":"Question","name":"How do I calculate concrete for a round slab?","acceptedAnswer":{"@type":"Answer","text":"Volume = 3.14 x radius x radius x thickness. This calculator has a round-slab mode that does it for you — enter the diameter and thickness."}}
 ]}
 </script>
@@ -233,7 +239,8 @@
         <div><label class="field" for="thk">Thickness <span id="thkUnit">(in)</span></label><input id="thk" type="number" min="0" step="any" value="4"><div class="dim" aria-hidden="true"><span>T</span></div></div>
         <div><label class="field" for="price">Price / cu yd ($) — optional</label><input id="price" type="number" min="0" step="any" value="150"><div class="dim" aria-hidden="true"><span>$/YD</span></div></div>
       </div>
-      <label class="check"><input id="waste" type="checkbox"> Add 10% extra for waste and uneven ground</label>
+      <p class="note" style="margin-top:6px">The default $150 is a rough US reference price for ready-mix (2026) — prices vary a lot by area. Use the quote your supplier gives you.</p>
+      <label class="check"><input id="waste" type="checkbox" checked> Add 10% extra for waste and uneven ground</label>
       <button class="btn" type="button" onclick="calc()">Calculate concrete</button>
     </div>
   </div>
@@ -243,16 +250,20 @@
       <p class="panel-head"><span class="n">02 /</span> Result — Takeoff Sheet</p>
       <p class="panel-sub">Cubic yards, bags, and cost for the pour.</p>
       <div class="results" id="results">
-        <p style="margin:18px 0 0;color:var(--steel)">You need</p>
+        <div class="order">Suggested order: <b><span id="orderYd">–</span> cu yd</b><span id="orderNote"></span></div>
+        <p style="margin:18px 0 0;color:var(--steel)">Exact volume</p>
         <div class="big"><span id="yd">–</span> <small>cubic yards</small></div>
         <div style="color:var(--steel)"><span id="cuft">–</span> cubic feet &nbsp;·&nbsp; <span id="cum">–</span> cubic meters</div>
+        <div class="truck" id="truckTip" style="display:none"></div>
+        <p class="note" style="margin-top:16px">Bag counts — only for small jobs under 1 cu yd:</p>
         <div class="res-grid">
           <div class="res-box"><div class="n" id="bag80">–</div><div class="t">80 lb bags<br>(0.6 cu ft each)</div></div>
           <div class="res-box"><div class="n" id="bag60">–</div><div class="t">60 lb bags<br>(0.45 cu ft each)</div></div>
           <div class="res-box"><div class="n" id="bag40">–</div><div class="t">40 lb bags<br>(0.3 cu ft each)</div></div>
         </div>
         <div class="cost" id="cost"></div>
-        <p class="note">Bag counts are rounded up — you can't buy part of a bag. Ready-mix is sold by the cubic yard; bagged concrete is for small jobs.</p>
+        <p class="note">Bag counts are rounded up — you can't buy part of a bag. Ready-mix is sold by the cubic yard in 0.25 cu yd increments (usually a 1 cu yd minimum); bagged concrete is for small jobs.</p>
+        <button class="copybtn" type="button" id="copyBtn" onclick="copyOrder()">Copy order details</button>
       </div>
       <div class="empty" aria-hidden="true">
         <div class="big-mark">–</div>
@@ -261,6 +272,14 @@
     </div>
 
     <div class="callout" style="margin-top:20px"><strong>Rule of thumb:</strong> under about 1 cubic yard, bags are usually the cheaper and easier option. Over that, a ready-mix truck wins on price and on your back.</div>
+
+    <h2 id="call">What to say when you call the supplier</h2>
+    <ul>
+      <li><strong>Quantity:</strong> "I need <span id="callQty">–</span> cubic yards of ready-mix, rounded up to the nearest quarter yard."</li>
+      <li><strong>Use:</strong> tell them what it's for (patio, driveway, footing) and how thick the slab will be.</li>
+      <li><strong>Strength:</strong> "What strength (PSI) do you recommend for a patio here?" Patios are usually 3,000–4,000 PSI, and 4,000 PSI with air entrainment where winters freeze — confirm with your supplier for your area.</li>
+      <li><strong>Minimums and fees:</strong> "What's your minimum order, and is there a short-load fee? What does delivery cost?"</li>
+    </ul>
 
     <h2 id="how">How the math works</h2>
     <p>Volume = length × width × thickness. One cubic yard = 27 cubic feet = 0.765 cubic meters.</p>
@@ -285,7 +304,7 @@
       <details><summary>How thick should a concrete slab be?</summary><p>A patio or walkway is usually 4 inches thick. A driveway or garage floor that carries vehicles should be 5 to 6 inches. Always check your local building code.</p></details>
       <details><summary>How many 80 lb bags of concrete make a cubic yard?</summary><p>One 80 lb bag yields about 0.6 cubic feet, so it takes 45 bags to make one cubic yard (27 cubic feet). A 60 lb bag yields 0.45 cubic feet (60 bags per yard) and a 40 lb bag yields 0.3 cubic feet (90 bags per yard).</p></details>
       <details><summary>Is bagged concrete or ready-mix cheaper?</summary><p>For small jobs under about 1 cubic yard, bagged concrete is usually cheaper and simpler. For larger pours, ready-mix delivered by truck is almost always cheaper per cubic yard and far less work.</p></details>
-      <details><summary>How much waste should I add?</summary><p>Add 5 to 10 percent extra. Uneven ground, spillage and form overruns are normal, and running short mid-pour is worse than having a little left over.</p></details>
+      <details><summary>How much waste should I add?</summary><p>Add 10 percent extra. Uneven ground, spillage and form overruns are normal, and running short mid-pour is worse than having a little left over.</p></details>
       <details><summary>How do I calculate concrete for a round slab?</summary><p>Volume = 3.14 × radius × radius × thickness. Use the round-slab tab above — enter the diameter and thickness and it does the math.</p></details>
       <details><summary>How long does concrete take to cure?</summary><p>You can usually walk on it after 24 to 48 hours, but it reaches full strength in about 28 days. Keep it damp for the first week for the strongest result.</p></details>
     </div>
@@ -348,17 +367,49 @@ function calc(){
   if (document.getElementById('waste').checked) cuft *= 1.10;
   const yd = cuft / 27;
   const cum = cuft * 0.0283168;
+  const orderYd = Math.ceil(yd / 0.25) * 0.25;
+  const wasteOn = document.getElementById('waste').checked;
   document.getElementById('yd').textContent = yd.toFixed(2);
   document.getElementById('cuft').textContent = cuft.toFixed(1);
   document.getElementById('cum').textContent = cum.toFixed(2);
-  document.getElementById('bag80').textContent = Math.ceil(cuft / 0.6);
+  document.getElementById('orderYd').textContent = orderYd.toFixed(2);
+  document.getElementById('orderNote').textContent = wasteOn
+    ? ' (includes 10% waste, rounded up to the nearest 0.25 cu yd — suppliers usually bill in 0.25 cu yd steps)'
+    : ' (no waste added — check the 10% waste box above, then round up to the nearest 0.25 cu yd)';
+  document.getElementById('callQty').textContent = orderYd.toFixed(2);
+  const bag80 = Math.ceil(cuft / 0.6);
+  document.getElementById('bag80').textContent = bag80;
   document.getElementById('bag60').textContent = Math.ceil(cuft / 0.45);
   document.getElementById('bag40').textContent = Math.ceil(cuft / 0.3);
+  const tip = document.getElementById('truckTip');
+  if (yd > 1){
+    tip.style.display = 'block';
+    tip.innerHTML = '<strong>Order ready-mix by truck:</strong> ' + bag80 + ' × 80 lb bags would weigh about ' + (bag80 * 80).toLocaleString('en-US') + ' lb — mixing that by hand isn\'t realistic.';
+  } else {
+    tip.style.display = 'none';
+  }
   const p = num('price');
   document.getElementById('cost').textContent = p > 0
-    ? 'Estimated material cost: $' + (yd * p).toFixed(0) + ' at $' + p + ' per cubic yard (before delivery and tax).'
+    ? 'Estimated ready-mix material cost: $' + (yd * p).toFixed(0) + ' at $' + p + ' per cubic yard. Excludes delivery, tax and short-load fees. Bagged concrete is priced per bag, so this total does not apply to bags.'
     : 'Enter a price per cubic yard above to see an estimated material cost.';
   document.getElementById('results').classList.add('show');
+}
+function copyOrder(){
+  const order = document.getElementById('orderYd').textContent;
+  const b80 = document.getElementById('bag80').textContent;
+  const b60 = document.getElementById('bag60').textContent;
+  const b40 = document.getElementById('bag40').textContent;
+  const waste = document.getElementById('waste').checked;
+  const text = 'Order ' + order + ' cu yd of ready-mix concrete' + (waste ? ' (includes 10% waste' : ' (no waste added') + ', rounded up to the nearest 0.25 cu yd). If bagging it instead: ' + b80 + ' x 80 lb bags, ' + b60 + ' x 60 lb bags, ' + b40 + ' x 40 lb bags.';
+  const done = ()=>{ const b = document.getElementById('copyBtn'); b.textContent = 'Copied!'; setTimeout(()=>{ b.textContent = 'Copy order details'; }, 2000); };
+  const fallback = ()=>{
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch(e){}
+    document.body.removeChild(ta); done();
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done).catch(fallback); }
+  else { fallback(); }
 }
 ['len','wid','dia','thk','price','waste'].forEach(id=>{
   document.getElementById(id).addEventListener('input', ()=>{
