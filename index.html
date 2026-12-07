@@ -255,7 +255,7 @@
       </div>
       <div class="grid" style="margin-top:12px">
         <div><label class="field" for="thk">Thickness <span id="thkUnit">(in)</span></label><input id="thk" type="number" min="0" step="any" value="4"><div class="dim" aria-hidden="true"><span>T</span></div></div>
-        <div><label class="field" for="price"><span id="priceLabel">Price / cu yd (USD)</span> — optional</label><input id="price" type="number" min="0" step="any" value="150"><div class="dim" aria-hidden="true"><span>$/YD</span></div></div>
+        <div><label class="field" for="price"><span id="priceLabel">Price / cu yd (USD)</span> — optional</label><input id="price" type="number" min="0" step="any" value="150"><div class="dim" aria-hidden="true"><span id="priceUnitTag">$/YD</span></div></div>
       </div>
       <p class="thkwarn" id="thkWarn"></p>
       <p class="note" id="priceNote" style="margin-top:6px">The default $150 USD is a rough US reference price for ready-mix (2026) — prices vary a lot by area. Use the quote your supplier gives you. Air-entrained mixes usually cost more — get the air-entrained price from your supplier, not the standard one.</p>
@@ -333,7 +333,7 @@
       <ul>
         <li id="callBagLine"><strong>Bags:</strong> "I need 16 × 80 lb bags of concrete mix."</li>
         <li id="callBagStrength"><strong>Strength:</strong> Check the strength on the bag — Quikrete's standard 80 lb mix is rated 4,000 PSI (27.6 MPa) at 28 days.</li>
-        <li id="callBagHeat" style="display:none"><strong>Hot weather:</strong> "It's going to be hot — can we pour early in the morning, and do I need a retarder or a curing compound?"</li>
+        <li id="callBagHeat" style="display:none"><strong>Hot weather:</strong> "It's going to be hot — can we pour between 6 and 9 in the morning, and do I need a retarder or a curing compound? Keep the mix below 95°F (35°C), and I'll keep the surface damp or covered for at least 7 days."</li>
         <li><strong>Brand:</strong> "Which brand do you carry, and does it need anything added — or just water?"</li>
       </ul>
     </div>
@@ -343,7 +343,7 @@
         <li id="callTruckQty"><strong>Quantity:</strong> "I need 4.25 cubic yards of ready-mix."</li>
         <li id="callTruckStrength"><strong>Strength:</strong> "Please give me 4,000 PSI concrete."</li>
         <li id="callTruckFreeze" style="display:none"><strong>Floor — don't accept less:</strong> it must be air-entrained, about 5–7% air, and at least as strong as the grade for this job. If they offer a weaker mix or one that isn't air-entrained, don't accept it.</li>
-        <li id="callTruckHeat" style="display:none"><strong>Hot weather:</strong> "It's going to be hot — can we pour early in the morning, and do I need a retarder or a curing compound?"</li>
+        <li id="callTruckHeat" style="display:none"><strong>Hot weather:</strong> "It's going to be hot — can we pour between 6 and 9 in the morning, and do I need a retarder or a curing compound? Keep the mix below 95°F (35°C), and I'll keep the surface damp or covered for at least 7 days."</li>
         <li><strong>Minimums and fees:</strong> "What's your minimum order, and is there a short-load fee? What does delivery cost?"</li>
         <li id="callTruckFloor"><strong>If they suggest a different strength:</strong> ask why — the strength should match the job, not whichever truck is free that day. Don't accept a weaker mix than the one above.</li>
       </ul>
@@ -405,7 +405,7 @@
       <ul>
         <li id="matBagLine"><strong>Bags:</strong> 16 × 80 lb bags of concrete mix (15 bags + 1 spare).</li>
         <li id="matBagStrength"><strong>Strength:</strong> check the strength printed on the bag — Quikrete's standard 80 lb mix is rated 4,000 PSI (27.6 MPa) at 28 days.</li>
-        <li id="matBagHeat" style="display:none"><strong>Hot weather:</strong> pour between 6 and 9 in the morning, keep the surface damp or covered for at least 7 days — ask the store about a retarder and a curing compound.</li>
+        <li id="matBagHeat" style="display:none"><strong>Hot weather:</strong> pour between 6 and 9 in the morning, keep the surface damp or covered for at least 7 days — ask the store about a retarder and a curing compound, and keep the mix below 95°F (35°C).</li>
         <li><strong>Water:</strong> about 3 quarts (2.8 L) of water per 80 lb bag to start, up to about 4.5 quarts total — follow the bag; too much water weakens the mix.</li>
         <li><strong>Tools:</strong> wheelbarrow, hoe or shovel, and a mixing tub. For more than a few bags, rent a small mixer — your back will thank you.</li>
       </ul>
@@ -558,6 +558,7 @@ function updatePriceLabel(){
   el('priceLabel').textContent = units === 'm'
     ? (isDef ? 'Price / m³ (USD)' : 'Price / m³ (your local currency)')
     : (isDef ? 'Price / cu yd (USD)' : 'Price / cu yd (your local currency)');
+  el('priceUnitTag').textContent = units === 'm' ? '$/M³' : '$/YD';
   el('priceNote').textContent = isDef
     ? (units === 'm'
       ? 'The default $196.19 USD is a rough US reference price converted to per cubic meter (2026) — prices vary a lot by area, and Australian prices differ. Use the quote your supplier gives you. Air-entrained mixes usually cost more — get the air-entrained price from your supplier, not the standard one.'
@@ -943,7 +944,7 @@ function copyText(){
       t = 'Buy ' + L.buy80 + ' x 80 lb bags of concrete mix (' + (L.buy80 * 80).toLocaleString('en-US') + ' lb total — ' + L.bag80 + ' bags + 1 spare) for a ' + L.dimsTxt + ' ' + ptypeName(L.ptype) + ', ' + L.thkTxt + ' thick. Bagged 80 lb mix is rated 4,000 PSI (27.6 MPa) at 28 days, inside the usual 3,000–4,000 PSI range — check the bag.' + (L.freeze ? ' The bag must say air-entrained — if the bags on the shelf don\'t say that, ask the store.' : '');
       if (L.bp > 0) t += ' Bagged total about $' + m0(L.buy80 * L.bp) + (L.bpDef ? ' USD' : '') + ' at $' + L.bp.toFixed(2) + (L.bpDef ? ' USD' : '') + ' per bag' + (L.bpDef ? '' : ' (in the currency you entered)') + ', before tax and delivery.';
     }
-    if (L.hot) t += ' Hot weather: ask for an early-morning pour (6–9 AM), a retarder and a curing compound — keep the mix below 95°F (35°C).';
+    if (L.hot) t += ' Hot weather: ask for an early-morning pour (6–9 AM), a retarder and a curing compound — keep the mix below 95°F (35°C) — and keep the surface damp or covered for at least 7 days.';
     t += L.wasteOn ? ' (Includes 10% waste.)' : ' (No waste added.)';
     return t;
   }
@@ -956,7 +957,7 @@ function copyText(){
     t = 'Order ' + L.orderYd.toFixed(2) + ' cu yd (' + L.orderM3fromYd + ' m³) of ready-mix concrete for a ' + L.dimsTxt + ' ' + ptypeName(L.ptype) + ', ' + L.thkTxt + ' thick — ' + (po ? po : 'strength as advised by the supplier') + '.';
     if (L.p > 0) t += ' Estimated material cost about $' + m0(L.orderYd * L.p) + (L.pIsDef ? ' USD' : '') + ' at $' + L.p.toFixed(2) + (L.pIsDef ? ' USD' : '') + ' per cu yd, before delivery and tax.' + (L.pIsDef ? '' : ' (In the currency you entered.)');
   }
-  if (L.hot) t += ' Hot weather: ask for an early-morning pour (6–9 AM), a retarder and a curing compound — keep the mix below 95°F (35°C).';
+  if (L.hot) t += ' Hot weather: ask for an early-morning pour (6–9 AM), a retarder and a curing compound — keep the mix below 95°F (35°C) — and keep the surface damp or covered for at least 7 days.';
   t += L.wasteOn ? ' (Includes 10% waste, rounded up to the nearest 0.25 ' + (units === 'm' ? 'm³' : 'cu yd') + '.)' : ' (No waste added.)';
   return t;
 }
