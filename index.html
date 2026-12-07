@@ -242,7 +242,7 @@
         <label><input type="radio" name="units" value="ft" checked onchange="setUnits('ft')"> Feet / inches</label>
         <label><input type="radio" name="units" value="m" onchange="setUnits('m')"> Meters / cm</label>
       </div>
-      <div style="margin-bottom:14px"><label class="field" for="ptype">What is it for?</label><select id="ptype"><option value="patio">Patio</option><option value="driveway">Driveway</option><option value="walkway">Walkway</option><option value="shed base">Shed base</option><option value="footing">Footing</option><option value="other project">Other project</option></select></div>
+      <div style="margin-bottom:14px"><label class="field" for="ptype">What is it for?</label><select id="ptype"><option value="patio">Patio</option><option value="driveway">Driveway</option><option value="garage floor">Garage floor</option><option value="walkway">Walkway</option><option value="shed base">Shed base</option><option value="footing">Footing</option><option value="other project">Other project</option></select></div>
       <p class="note" id="drivewayNote" style="display:none">Driveways that carry vehicles need 5–6 in (13–15 cm) thickness and 4,000 PSI (27.6 MPa) concrete.</p>
 
       <div class="grid" id="rectFields">
@@ -258,9 +258,9 @@
         <div><label class="field" for="price"><span id="priceLabel">Price / cu yd ($)</span> — optional</label><input id="price" type="number" min="0" step="any" value="150"><div class="dim" aria-hidden="true"><span>$/YD</span></div></div>
       </div>
       <p class="thkwarn" id="thkWarn"></p>
-      <p class="note" id="priceNote" style="margin-top:6px">The default $150 is a rough US reference price for ready-mix (2026) — prices vary a lot by area. Use the quote your supplier gives you. Air-entrained mixes usually cost more — get the air-entrained price from your supplier, not the standard one.</p>
-      <div style="margin-top:12px"><label class="field" for="bagPrice">Price per 80 lb bag ($) — optional</label><input id="bagPrice" type="number" min="0" step="any" value="6.47"><p class="note" style="margin-top:6px">Bagged total = bags × bag price. Default $6.47 is the Home Depot shelf price for a Quikrete 80 lb bag (checked Nov 2026; most stores $6–$7) — change it to your store's shelf price.</p></div>
-      <div id="bag20Wrap" style="display:none;margin-top:12px"><label class="field" for="bag20Price">Price per 20 kg bag — optional</label><input id="bag20Price" type="number" min="0" step="any"><p class="note" style="margin-top:6px">Enter your local shelf price (Bunnings and other stores sell 20 kg bags) — we don't set an Australian default price, because it varies by store.</p></div>
+      <p class="note" id="priceNote" style="margin-top:6px">The default $150 USD is a rough US reference price for ready-mix (2026) — prices vary a lot by area. Use the quote your supplier gives you. Air-entrained mixes usually cost more — get the air-entrained price from your supplier, not the standard one.</p>
+      <div style="margin-top:12px"><label class="field" for="bagPrice">Price per 80 lb bag ($) — optional</label><input id="bagPrice" type="number" min="0" step="any" value="6.47"><p class="note" style="margin-top:6px">Bagged total = bags × bag price. Default $6.47 USD is the Home Depot shelf price for a Quikrete 80 lb bag (checked Nov 2026; most stores $6–$7) — change it to your store's shelf price.</p></div>
+      <div id="bag20Wrap" style="display:none;margin-top:12px"><label class="field" for="bag20Price">Price per 20 kg bag (your local currency) — optional</label><input id="bag20Price" type="number" min="0" step="any"><p class="note" style="margin-top:6px">Enter your local shelf price (Bunnings and other stores sell 20 kg bags) — we don't set an Australian default price, because it varies by store.</p></div>
       <label class="check"><input id="waste" type="checkbox" checked> Add 10% extra for waste and uneven ground</label>
       <fieldset class="climate" id="climateBox">
         <legend>Does it freeze in winter where you live?</legend>
@@ -293,7 +293,7 @@
         <div class="truck" id="truckTip" style="display:none"></div>
         <p class="note" id="bagCompare" style="display:none"></p>
         <div id="bagSection">
-        <p class="note" style="margin-top:16px">Bag counts — only for small jobs under 1 cu yd:</p>
+        <p class="note" id="bagSectionHead" style="margin-top:16px">Bag counts — only for small jobs under 1 cu yd:</p>
         <div class="res-grid">
           <div class="res-box rec"><div class="rec-tag">RECOMMENDED</div><div class="n" id="bag80">–</div><div class="t">80 lb bags — buy this many, includes 1 spare<br>(0.6 cu ft each)</div></div>
           <div class="res-box"><div class="n" id="bag60">–</div><div class="t">60 lb bags — buy this many, includes 1 spare<br>(0.45 cu ft each)</div></div>
@@ -306,7 +306,6 @@
         <p class="note" id="costExcl" style="display:none"></p>
         <div class="cold" id="coldNote" style="display:none"><strong>Cold winters where you are?</strong> Order <strong>4,000 PSI (27.6 MPa) air-entrained concrete</strong> (about 5–7% air) — it resists freeze-thaw and deicer salt. Don't pour when the air is below 40°F unless your supplier plans cold-weather protection, and keep the slab from freezing for at least 7 days after the pour. Don't put deicer salt on it in its first winter. Planning a winter pour? In a freezing climate, December is usually too cold — wait for spring unless your supplier plans full cold-weather protection.</div>
         <div class="hotnote" id="hotNote" style="display:none"><strong>Hot summers where you are?</strong> Pour early in the morning, keep the surface damp, and shade the slab from sun and wind — heat and wind dry the surface fast and can crack it while it is still plastic. Don't pour in the middle of a hot day, and ask your supplier about a curing compound or cover.</div>
-        <p class="note" id="freezePriceNote" style="display:none">Air-entrained 4,000 PSI usually costs more than plain concrete — the price above uses the standard ready-mix reference price. Ask your supplier for the air-entrained price.</p>
         <p class="note" id="orderBasisNote">Bag counts are rounded up — you can't buy part of a bag, and the counts above already include 1 spare. Ready-mix is sold by the cubic yard in 0.25 cu yd increments (usually a 1 cu yd minimum); bagged concrete is for small jobs.</p>
         <button class="copybtn" type="button" id="copyBtn" onclick="copyOrder()">Copy order details</button>
         <p class="note" id="copyPreview" style="margin-top:8px"></p>
@@ -323,7 +322,7 @@
 
     <h2 id="call" style="display:none">What to say</h2>
     <div id="callBags" style="display:none">
-      <p><strong>Buying bags at the store, say this:</strong></p>
+      <p id="callBagsHead"><strong>Buying bags at the store, say this:</strong></p>
       <ul>
         <li id="callBagLine"><strong>Bags:</strong> "I need 16 × 80 lb bags of concrete mix."</li>
         <li id="callBagStrength"><strong>Strength:</strong> Check the strength on the bag — Quikrete's standard 80 lb mix is rated 4,000 PSI (27.6 MPa) at 28 days.</li>
@@ -389,8 +388,8 @@
     </div>
 
     <h2 id="materials">Materials</h2>
-    <div id="matBags">
-      <p><strong>Bagged shopping list — take this to the store:</strong></p>
+    <div id="matBags" style="display:none">
+      <p id="matBagsHead"><strong>Bagged shopping list — take this to the store:</strong></p>
       <ul>
         <li id="matBagLine"><strong>Bags:</strong> 16 × 80 lb bags of concrete mix (15 bags + 1 spare).</li>
         <li><strong>Strength:</strong> check the strength printed on the bag — Quikrete's standard 80 lb mix is rated 4,000 PSI (27.6 MPa) at 28 days.</li>
@@ -399,16 +398,16 @@
       </ul>
     </div>
     <div id="matTruck" style="display:none">
-      <p>Ready-mix suppliers and bagged concrete are sold by local building-supply stores. Compare the per-yard price from two or three local suppliers before you order — delivery fees vary a lot by distance.</p>
+      <p id="matTruckText">Ready-mix concrete is sold by local concrete suppliers. Compare the per-cubic-yard price from two or three suppliers before you order — delivery fees vary a lot by distance.</p>
     </div>
 
     <h2 id="alsoneed">What else you need</h2>
     <ul>
-      <li><strong>Gravel base:</strong> a compacted gravel base under the slab, typically 4 in deep — it drains water and stops the slab cracking as the ground moves.</li>
+      <li id="needGravel"><strong>Gravel base:</strong> a compacted gravel base under the slab, typically 4 in deep — it drains water and stops the slab cracking as the ground moves.</li>
       <li><strong>Formwork:</strong> timber boards staked around the edges to hold the wet concrete to shape, removed once it sets.</li>
-      <li><strong>Reinforcement:</strong> steel mesh or rebar for driveways and large slabs — ask your supplier what fits the load.</li>
-      <li><strong>Water:</strong> about 3 quarts (2.8 L) per 80 lb bag to start, up to about 4.5 quarts total. Too much water weakens the mix — follow the bag.</li>
-      <li id="needWeight"><strong>Getting it home:</strong> 16 × 80 lb bags weigh 1,280 lb — check your vehicle's payload before loading, split it over two trips, or have the store deliver.</li>
+      <li id="needReinf"><strong>Reinforcement:</strong> steel mesh or rebar for driveways and large slabs — ask your supplier what fits the load.</li>
+      <li id="needWater" style="display:none"><strong>Water:</strong> about 3 quarts (2.8 L) per 80 lb bag to start, up to about 4.5 quarts total. Too much water weakens the mix — follow the bag.</li>
+      <li id="needWeight" style="display:none"><strong>Getting it home:</strong> 16 × 80 lb bags weigh 1,280 lb — check your vehicle's payload before loading, split it over two trips, or have the store deliver.</li>
       <li><strong>Control joints:</strong> cut joints every 8–12 ft (about every 2.5–3.5 m) so the slab cracks at the joints, not across the middle.</li>
       <li><strong>Slope and drainage:</strong> slope the slab slightly away from the house (about 1–2%) so water runs off instead of pooling.</li>
       <li><strong>Frost depth:</strong> in freezing climates, footings must go below the local frost depth — check your local building code for the depth.</li>
@@ -417,7 +416,7 @@
 </div>
 
 <footer>
-  <p id="footBags">Free tool. Figures are estimates for planning — buy by the bag count at the store. Prices vary by region and change over time; update the price fields above for a current estimate.</p>
+  <p id="footBags" style="display:none">Free tool. Figures are estimates for planning — buy by the bag count at the store. Prices vary by region and change over time; update the price fields above for a current estimate.</p>
   <p id="footTruck" style="display:none">Free tool. Figures are estimates for planning — confirm the final order quantity with your supplier. Prices vary by region and change over time; update the price field above for a current estimate.</p>
   <p>Last updated 8 Dec 2026. Strength figures follow the QUIKRETE Concrete Mix data sheet (4,000 PSI at 28 days). Bag price checked against the <a href="https://www.homedepot.com/p/Quikrete-80-lb-Concrete-Mix-110180/100318511">Home Depot listing for Quikrete 80 lb Concrete Mix</a>, Nov 2026.</p>
 </footer>
@@ -472,8 +471,8 @@ function setUnits(u){
   el('thkUnit').textContent = u==='ft' ? '(in)' : '(cm)';
   el('priceLabel').textContent = u==='ft' ? 'Price / cu yd ($)' : 'Price / m³';
   el('priceNote').textContent = u==='ft'
-    ? 'The default $150 is a rough US reference price for ready-mix (2026) — prices vary a lot by area. Use the quote your supplier gives you. Air-entrained mixes usually cost more — get the air-entrained price from your supplier, not the standard one.'
-    : 'The default is a rough US reference price converted to per cubic meter (2026) — prices vary a lot by area, and Australian prices differ. Use the quote your supplier gives you. Air-entrained mixes usually cost more — get the air-entrained price from your supplier, not the standard one.';
+    ? 'The default $150 USD is a rough US reference price for ready-mix (2026) — prices vary a lot by area. Use the quote your supplier gives you. Air-entrained mixes usually cost more — get the air-entrained price from your supplier, not the standard one.'
+    : 'The default $196.19 USD is a rough US reference price converted to per cubic meter (2026) — prices vary a lot by area, and Australian prices differ. Use the quote your supplier gives you. Air-entrained mixes usually cost more — get the air-entrained price from your supplier, not the standard one.';
   el('bag20Wrap').style.display = u==='m' ? 'block' : 'none';
   el('howImp').style.display = u==='ft' ? 'block' : 'none';
   el('howMet').style.display = u==='m' ? 'block' : 'none';
@@ -482,6 +481,7 @@ function setUnits(u){
   el('calloutImp').style.display = u==='ft' ? 'block' : 'none';
   el('calloutMet').style.display = u==='m' ? 'block' : 'none';
   syncInputsFromDims();
+  updateThkWarn();
   if (el('results').classList.contains('show')) calc();
 }
 function psiOrder(t, freeze){
@@ -489,9 +489,29 @@ function psiOrder(t, freeze){
   // Australian user orders by the number their supplier uses.
   const m = units === 'm';
   if (freeze) return m ? '27.6 MPa (4,000 PSI) air-entrained (about 5–7% air)' : '4,000 PSI (27.6 MPa) air-entrained (about 5–7% air)';
-  if (t === 'driveway') return m ? '27.6 MPa (4,000 PSI)' : '4,000 PSI (27.6 MPa)';
+  if (t === 'driveway' || t === 'garage floor') return m ? '27.6 MPa (4,000 PSI)' : '4,000 PSI (27.6 MPa)';
   if (t === 'footing' || t === 'other project') return null;
-  return m ? '21–27.6 MPa (3,000–4,000 PSI)' : '3,000–4,000 PSI (21–27.6 MPa)';
+  // One orderable number, not a range: 3,000 PSI is the low end of the
+  // usual 3,000–4,000 PSI range the page already states, and the floor below.
+  return m ? '21 MPa (3,000 PSI)' : '3,000 PSI (21 MPa)';
+}
+function ptypeName(t){ return t === 'other project' ? 'project' : t; }
+function updateThkWarn(){
+  // Warns whenever a vehicle job is thinner than 5 in / 13 cm, in either
+  // fill order — never rewrites the thickness the user typed.
+  const t = el('ptype').value;
+  const w = el('thkWarn');
+  const paused = units === 'm' && dims.thk * 100 > 30;
+  if ((t === 'driveway' || t === 'garage floor') && num('thk') > 0 && !paused && (units === 'ft' ? dims.thk / IN < 5 : dims.thk * 100 < 13)){
+    const job = t === 'garage floor' ? 'Garage floors' : 'Driveways';
+    const txt = num('thk') + ' ' + (units === 'ft' ? 'in' : 'cm');
+    w.style.display = 'block';
+    w.textContent = units === 'm'
+      ? job + ' that carry vehicles are usually 13–15 cm thick — ' + txt + ' is too thin.'
+      : job + ' that carry vehicles are usually 5–6 in thick — ' + txt + ' is too thin.';
+  } else {
+    w.style.display = 'none';
+  }
 }
 let last = {};
 function calc(fromButton){
@@ -501,6 +521,7 @@ function calc(fromButton){
   el('call').style.display = 'none';
   el('callBags').style.display = 'none';
   el('callTruck').style.display = 'none';
+  updateThkWarn();
   // Climate is a required question: no spec is shown until it is answered,
   // so a first-time user can never walk away with the wrong mix by missing a checkbox.
   if (!climateAnswered()){
@@ -578,15 +599,6 @@ function calc(fromButton){
   const dimsTxt = shape === 'rect'
     ? num('len') + ' × ' + num('wid') + ' ' + (units === 'ft' ? 'ft' : 'm')
     : num('dia') + ' ' + (units === 'ft' ? 'ft' : 'm') + ' diameter';
-  const thkWarn = el('thkWarn');
-  if (ptype === 'driveway' && (units === 'ft' ? dims.thk / IN < 5 : dims.thk * 100 < 13)){
-    thkWarn.style.display = 'block';
-    thkWarn.textContent = units === 'm'
-      ? 'Driveways that carry vehicles are usually 13–15 cm thick — ' + thkTxt + ' is too thin.'
-      : 'Driveways that carry vehicles are usually 5–6 in thick — ' + thkTxt + ' is too thin.';
-  } else {
-    thkWarn.style.display = 'none';
-  }
   if (units === 'm'){
     el('bagHeroCount').textContent = buy20;
     el('bagHeroUnit').textContent = '20 kg';
@@ -612,28 +624,43 @@ function calc(fromButton){
     : '80 lb bags are the default pick — fewest bags to carry. Buy ' + buy80 + ' × 80 lb (' + bag80 + ' + 1 spare) = ' + (buy80 * 80).toLocaleString('en-US') + ' lb total. 60 lb: buy ' + buy60 + ' (' + bag60 + ' + 1 spare). 40 lb: buy ' + buy40 + ' (' + bag40 + ' + 1 spare). One spare on top of what the volume needs.';
   const bp20 = Math.round(num('bag20Price') * 100) / 100;
   const bag20 = el('bag20kg');
-  if (units === 'm' && bagsRoute){
+  if (units === 'm'){
     bag20.style.display = 'block';
     let t = 'In Australia, 20 kg bags are common — each yields about 0.009 m³ (9 L). This pour needs about ' + bag20need + ' × 20 kg bags (buy ' + buy20 + ' including 1 spare). Check the yield printed on your bag.';
-    if (bp20 > 0) t += ' Bagged total about $' + m0(buy20 * bp20) + ' at $' + bp20.toFixed(2) + ' per 20 kg bag, before tax and delivery.';
+    if (bp20 > 0) t += ' Bagged total about $' + m0(buy20 * bp20) + ' (in the currency you entered) at $' + bp20.toFixed(2) + ' per 20 kg bag, before tax and delivery.';
     bag20.textContent = t;
   } else {
     bag20.style.display = 'none';
   }
-  el('bagSection').style.display = bagsRoute ? 'block' : 'none';
+  // The bag route stays available even on truck jobs — a truck that can't
+  // reach the site leaves bags as the only option. Big jobs get a warning
+  // in the section head instead of having the whole section deleted.
+  el('bagSection').style.display = 'block';
+  el('bagSectionHead').textContent = bagsRoute
+    ? 'Bag counts — only for small jobs under 1 cu yd:'
+    : 'Bag counts — over 1 cu yd, hand-mixing isn\'t realistic, but if a truck can\'t reach the site, here are the numbers:';
   const tip = el('truckTip');
   const cmp = el('bagCompare');
   const bp = Math.round(num('bagPrice') * 100) / 100;
+  const bpDef = Math.abs(bp - 6.47) < 0.005;
   if (yd > 1){
     tip.style.display = 'block';
     tip.innerHTML = '<strong>Order ready-mix by truck:</strong> over 1 cubic yard, mixing bagged concrete by hand isn\'t realistic — a truck is cheaper per yard and far less work.';
     cmp.style.display = 'block';
-    let c = 'For comparison, that\'s about ' + buy80 + ' × 80 lb bags';
-    if (bp > 0) c += ' — about $' + m0(buy80 * bp) + ' at $' + bp.toFixed(2) + ' a bag';
+    // Metric leads with the 20 kg bags an Australian buyer can actually
+    // buy; the US 80 lb bags come second. Default prices are USD; a price
+    // the user typed is in their own currency.
+    const bpTag = bpDef ? ' USD' : '';
+    const bpNote = bpDef ? '' : ' (in the currency you entered)';
+    let c;
     if (units === 'm'){
-      c += ' (about ' + buy20 + ' × 20 kg bags';
-      if (bp20 > 0) c += ' — about $' + m0(buy20 * bp20) + ' at $' + bp20.toFixed(2) + ' a bag';
-      c += ')';
+      c = 'For comparison, that\'s about ' + buy20 + ' × 20 kg bags';
+      if (bp20 > 0) c += ' — about $' + m0(buy20 * bp20) + ' (in the currency you entered) at $' + bp20.toFixed(2) + ' a bag';
+      c += ' — about ' + buy80 + ' × 80 lb bags';
+      if (bp > 0) c += ' — about $' + m0(buy80 * bp) + bpTag + ' at $' + bp.toFixed(2) + bpTag + ' a bag' + bpNote;
+    } else {
+      c = 'For comparison, that\'s about ' + buy80 + ' × 80 lb bags';
+      if (bp > 0) c += ' — about $' + m0(buy80 * bp) + bpTag + ' at $' + bp.toFixed(2) + bpTag + ' a bag' + bpNote;
     }
     c += ' — don\'t mix a job this size by hand.';
     cmp.textContent = c;
@@ -642,26 +669,35 @@ function calc(fromButton){
     cmp.style.display = 'none';
   }
   const p = Math.round(num('price') * 100) / 100;
+  // Currency: the default price is the US reference price (USD). A price
+  // the user typed is in their own currency — say so wherever money is shown.
+  const pDef = units === 'm' ? 150 * 1.30795 : 150;
+  const pIsDef = Math.abs(p - pDef) < 0.01;
+  const pTag = pIsDef ? ' USD' : '';
+  const pNote = pIsDef
+    ? (units === 'm' ? ' This is a US reference price converted to per cubic meter — not an Australian price; replace it with your supplier\'s quote for a local figure.' : ' This is a rough US reference price — replace it with your supplier\'s quote for the real figure.')
+    : ' (In the currency you entered.)';
+  const freezeCostNote = (freeze && pIsDef) ? ' Air-entrained mixes usually cost more than this standard-mix reference price — get the air-entrained price from your supplier.' : '';
   const costEl = el('cost');
   if (bagsRoute){
     const truckMin = units === 'm'
-      ? (p > 0 ? ' If you called a truck instead, most suppliers have a 1 m³ minimum — at $' + p.toFixed(2) + ' per m³ that\'s $' + p.toFixed(0) + ' minimum before delivery.' : '')
-      : (p > 0 ? ' If you called a truck instead, most suppliers have a 1 cu yd minimum — at $' + p.toFixed(2) + ' per cu yd that\'s $' + p.toFixed(0) + ' minimum before delivery.' : '');
+      ? (p > 0 ? ' If you called a truck instead, most suppliers have a 1 m³ minimum — at $' + p.toFixed(2) + pTag + ' per m³ that\'s $' + p.toFixed(0) + pTag + ' minimum before delivery.' + (pIsDef ? '' : ' (In the currency you entered.)') : '')
+      : (p > 0 ? ' If you called a truck instead, most suppliers have a 1 cu yd minimum — at $' + p.toFixed(2) + pTag + ' per cu yd that\'s $' + p.toFixed(0) + pTag + ' minimum before delivery.' + (pIsDef ? '' : ' (In the currency you entered.)') : '');
     if (units === 'm' && bp20 > 0){
-      costEl.textContent = 'Bagged total: about $' + m0(buy20 * bp20) + ' — ' + buy20 + ' × 20 kg bags at $' + bp20.toFixed(2) + ' per bag (' + bag20need + ' bags + 1 spare).' + truckMin;
+      costEl.textContent = 'Bagged total: about $' + m0(buy20 * bp20) + ' (in the currency you entered) — ' + buy20 + ' × 20 kg bags at $' + bp20.toFixed(2) + ' per bag (' + bag20need + ' bags + 1 spare).' + truckMin;
     } else if (bp > 0){
-      costEl.textContent = 'Bagged total: about $' + m0(buy80 * bp) + ' — ' + buy80 + ' × 80 lb bags at $' + bp.toFixed(2) + ' per bag (' + bag80 + ' bags + 1 spare).' + truckMin;
+      costEl.textContent = 'Bagged total: about $' + m0(buy80 * bp) + (bpDef ? ' USD' : '') + ' — ' + buy80 + ' × 80 lb bags at $' + bp.toFixed(2) + (bpDef ? ' USD' : '') + ' per bag' + (bpDef ? '' : ' (in the currency you entered)') + ' (' + bag80 + ' bags + 1 spare).' + truckMin;
     } else {
       costEl.textContent = (units === 'm' ? 'Bagged total: enter a price per 20 kg bag above to see the bagged total.' : 'Bagged total: enter a price per 80 lb bag above to see the bagged total.') + truckMin;
     }
   } else {
     if (units === 'm'){
       costEl.textContent = p > 0
-        ? 'Estimated material cost: about $' + m0(orderM3 * p) + ' — based on the suggested order of ' + orderM3.toFixed(2) + ' m³ (' + (orderM3 / 0.764555).toFixed(2) + ' cu yd) at $' + p.toFixed(2) + ' per cubic meter. Exact volume is ' + exactCum.toFixed(2) + ' m³; you pay for the rounded-up order quantity. Bagged concrete is priced per bag, so this total does not apply to bags.'
+        ? 'Estimated material cost: about $' + m0(orderM3 * p) + pTag + ' — based on the suggested order of ' + orderM3.toFixed(2) + ' m³ (' + (orderM3 / 0.764555).toFixed(2) + ' cu yd) at $' + p.toFixed(2) + pTag + ' per cubic meter. Exact volume is ' + exactCum.toFixed(2) + ' m³; you pay for the rounded-up order quantity. Bagged concrete is priced per bag, so this total does not apply to bags.' + freezeCostNote + pNote
         : 'Enter a price per cubic meter above to see an estimated material cost.';
     } else {
       costEl.textContent = p > 0
-        ? 'Estimated material cost: about $' + m0(orderYd * p) + ' — based on the suggested order of ' + orderYd.toFixed(2) + ' cu yd (' + orderM3fromYd + ' m³) at $' + p.toFixed(2) + ' per cubic yard. Exact volume is ' + exactYd.toFixed(2) + ' cu yd; you pay for the rounded-up order quantity. Bagged concrete is priced per bag, so this total does not apply to bags.'
+        ? 'Estimated material cost: about $' + m0(orderYd * p) + pTag + ' — based on the suggested order of ' + orderYd.toFixed(2) + ' cu yd (' + orderM3fromYd + ' m³) at $' + p.toFixed(2) + pTag + ' per cubic yard. Exact volume is ' + exactYd.toFixed(2) + ' cu yd; you pay for the rounded-up order quantity. Bagged concrete is priced per bag, so this total does not apply to bags.' + freezeCostNote + pNote
         : 'Enter a price per cubic yard above to see an estimated material cost.';
     }
   }
@@ -671,11 +707,10 @@ function calc(fromButton){
     costExcl.textContent = 'Bags only: this total excludes tax, delivery and pickup — the store price is what you pay.';
   } else if (p > 0){
     costExcl.style.display = 'block';
-    costExcl.textContent = 'Materials only: this $' + (units === 'm' ? m0(orderM3 * p) : m0(orderYd * p)) + ' excludes delivery, tax and short-load fees — your real total is the supplier\'s quote, not this number.';
+    costExcl.textContent = 'Materials only: this $' + (units === 'm' ? m0(orderM3 * p) : m0(orderYd * p)) + pTag + ' excludes delivery, tax and short-load fees — your real total is the supplier\'s quote, not this number.' + (pIsDef ? '' : ' (In the currency you entered.)');
   } else {
     costExcl.style.display = 'none';
   }
-  el('freezePriceNote').style.display = (freeze && !bagsRoute && p > 0) ? 'block' : 'none';
   el('coldNote').style.display = freeze ? 'block' : 'none';
   el('hotNote').style.display = hot ? 'block' : 'none';
   el('faqFreeze').style.display = freeze ? '' : 'none';
@@ -688,53 +723,74 @@ function calc(fromButton){
       ? 'Strength: bagged mix is rated 27.6 MPa (4,000 PSI) at 28 days — inside the usual 21–27.6 MPa (3,000–4,000 PSI) range for this job.'
       : 'Strength: bagged 80 lb mix is rated 4,000 PSI (27.6 MPa) at 28 days — inside the usual 3,000–4,000 PSI (21–27.6 MPa) range for this job.';
   } else if (freeze) sTxt = 'Strength: order ' + po + '.';
-  else if (ptype === 'driveway') sTxt = 'Strength: order ' + po + ' for a driveway.';
+  else if (ptype === 'driveway' || ptype === 'garage floor') sTxt = 'Strength: order ' + po + ' for a ' + ptype + '.';
   else if (po) sTxt = 'Strength: ' + po + ' is usual for this job.';
   else sTxt = 'Strength: ask your supplier what strength (PSI) fits the load and the soil here.';
   el('strengthLine').textContent = sTxt;
   if (units === 'm'){
-    el('callBagLine').textContent = 'Bags: "I need ' + buy20 + ' × 20 kg bags of concrete mix for a ' + dimsTxt + ' ' + ptype + ', ' + thkTxt + ' thick — that\'s ' + bag20need + ' bags plus 1 spare."';
+    el('callBagLine').textContent = 'Bags: "I need ' + buy20 + ' × 20 kg bags of concrete mix for a ' + dimsTxt + ' ' + ptypeName(ptype) + ', ' + thkTxt + ' thick — that\'s ' + bag20need + ' bags plus 1 spare."';
     el('callBagStrength').textContent = 'Strength: check the MPa rating on the bag — bagged mix is rated 27.6 MPa (4,000 PSI) at 28 days, inside the usual 21–27.6 MPa range.';
   } else {
-    el('callBagLine').textContent = 'Bags: "I need ' + buy80 + ' × 80 lb bags of concrete mix for a ' + dimsTxt + ' ' + ptype + ', ' + thkTxt + ' thick — that\'s ' + bag80 + ' bags plus 1 spare."';
+    el('callBagLine').textContent = 'Bags: "I need ' + buy80 + ' × 80 lb bags of concrete mix for a ' + dimsTxt + ' ' + ptypeName(ptype) + ', ' + thkTxt + ' thick — that\'s ' + bag80 + ' bags plus 1 spare."';
     el('callBagStrength').textContent = 'Strength: check the strength on the bag — bagged 80 lb mix is rated 4,000 PSI (27.6 MPa) at 28 days, inside the usual 3,000–4,000 PSI range.';
   }
   el('callTruckQty').textContent = units === 'm'
-    ? 'Quantity: "I need ' + orderM3.toFixed(2) + ' cubic meters of ready-mix for a ' + dimsTxt + ' ' + ptype + ', ' + thkTxt + ' thick."'
-    : 'Quantity: "I need ' + orderYd.toFixed(2) + ' cubic yards of ready-mix for a ' + dimsTxt + ' ' + ptype + ', ' + thkTxt + ' thick."';
+    ? 'Quantity: "I need ' + orderM3.toFixed(2) + ' cubic meters of ready-mix for a ' + dimsTxt + ' ' + ptypeName(ptype) + ', ' + thkTxt + ' thick."'
+    : 'Quantity: "I need ' + orderYd.toFixed(2) + ' cubic yards of ready-mix for a ' + dimsTxt + ' ' + ptypeName(ptype) + ', ' + thkTxt + ' thick."';
   el('callTruckStrength').textContent = po
     ? 'Strength: "Please give me ' + po + ' concrete."'
-    : 'Strength: "What strength (PSI) do you recommend for a ' + ptype + ' here? It depends on the load and whether it freezes."';
+    : 'Strength: "What strength (PSI) do you recommend for a ' + ptypeName(ptype) + ' here? It depends on the load and whether it freezes."';
   // Floor, stated outright (not by referring to "the one above"): the exact
   // minimum depends on the job — freezing jobs need air-entrainment too.
   const below = units === 'm' ? '27.6 MPa (4,000 PSI)' : '4,000 PSI (27.6 MPa)';
   const belowLow = units === 'm' ? '21 MPa (3,000 PSI)' : '3,000 PSI (21 MPa)';
   el('callTruckFloor').innerHTML = '<strong>If they suggest a different strength:</strong> ask why — the strength should match the job, not whichever truck is free that day. ' + (freeze
     ? 'Don\'t accept below ' + below + ', and don\'t accept a mix that isn\'t air-entrained.'
-    : (ptype === 'driveway'
+    : ((ptype === 'driveway' || ptype === 'garage floor')
       ? 'Don\'t accept below ' + below + '.'
       : (po
         ? 'Don\'t accept below ' + belowLow + '.'
-        : 'Don\'t accept a weaker mix than the strength above.')));
+        : 'Ask your supplier to name the strength (PSI) for this job before you order — and don\'t accept a mix weaker than the number they name.')));
   el('matBagLine').textContent = units === 'm'
     ? 'Bags: ' + buy20 + ' × 20 kg bags of concrete mix (' + bag20need + ' bags + 1 spare).'
     : 'Bags: ' + buy80 + ' × 80 lb bags of concrete mix (' + bag80 + ' bags + 1 spare).';
+  // Gravel base quantity, from the slab's own area at the 4 in / 100 mm
+  // depth the page already states — no new specification.
+  const areaM2 = shape === 'rect' ? dims.len * dims.wid : Math.PI * Math.pow(dims.dia / 2, 2);
+  const gravelM3 = areaM2 * 0.1016;
+  const gravelYd = gravelM3 / 0.764555;
+  el('needGravel').innerHTML = '<strong>Gravel base:</strong> about ' + (units === 'm' ? gravelM3.toFixed(2) + ' m³ (' + gravelYd.toFixed(2) + ' cu yd)' : gravelYd.toFixed(2) + ' cu yd (' + gravelM3.toFixed(2) + ' m³)') + ' of compacted gravel under the slab, typically ' + (units === 'm' ? '100 mm' : '4 in') + ' deep — it drains water and stops the slab cracking as the ground moves.';
+  const areaSqft = areaM2 / 0.092903;
+  el('needReinf').innerHTML = '<strong>Reinforcement:</strong> steel mesh or rebar for driveways and large slabs — your slab is about ' + (units === 'm' ? areaM2.toFixed(1) + ' m²' : Math.round(areaSqft) + ' sq ft') + ', so ask your supplier how much mesh or rebar that takes.';
+  el('needWater').style.display = bagsRoute ? 'block' : 'none';
+  el('needWeight').style.display = 'block';
   el('needWeight').textContent = bagsRoute
     ? (units === 'm'
       ? 'Getting it home: ' + buy20 + ' × 20 kg bags weigh ' + (buy20 * 20).toLocaleString('en-US') + ' kg — check your vehicle\'s payload before loading, split it over two trips, or have the store deliver.'
       : 'Getting it home: ' + buy80 + ' × 80 lb bags weigh ' + (buy80 * 80).toLocaleString('en-US') + ' lb — check your vehicle\'s payload before loading, split it over two trips, or have the store deliver.')
     : 'Getting it home: a ready-mix truck delivers to the site — make sure it can reach the pour and that the ground can take the weight.';
-  el('callBags').style.display = bagsRoute ? 'block' : 'none';
+  // Both scripts stay available on truck jobs: the bag script is the
+  // fallback for a site a truck can't reach, marked as such.
+  el('callBags').style.display = 'block';
+  el('callBagsHead').innerHTML = bagsRoute
+    ? '<strong>Buying bags at the store, say this:</strong>'
+    : '<strong>Buying bags instead — only if a truck can\'t reach the site, say this:</strong>';
   el('callTruck').style.display = bagsRoute ? 'none' : 'block';
   el('call').style.display = 'block';
-  el('matBags').style.display = bagsRoute ? 'block' : 'none';
+  el('matBags').style.display = 'block';
+  el('matBagsHead').innerHTML = bagsRoute
+    ? '<strong>Bagged shopping list — take this to the store:</strong>'
+    : '<strong>Bagged shopping list — only if a truck can\'t reach the site:</strong>';
   el('matTruck').style.display = bagsRoute ? 'none' : 'block';
+  el('matTruckText').textContent = units === 'm'
+    ? 'Ready-mix concrete is sold by local concrete suppliers. Compare the per-cubic-meter price from two or three suppliers before you order — delivery fees vary a lot by distance.'
+    : 'Ready-mix concrete is sold by local concrete suppliers. Compare the per-cubic-yard price from two or three suppliers before you order — delivery fees vary a lot by distance.';
   el('footBags').style.display = bagsRoute ? 'block' : 'none';
   el('footTruck').style.display = bagsRoute ? 'none' : 'block';
   el('orderBasisNote').textContent = units === 'm'
     ? 'Bag counts are rounded up — you can\'t buy part of a bag, and the counts above already include 1 spare. Ready-mix is sold by the cubic meter in 0.25 m³ steps (usually a 1 m³ minimum); bagged concrete is for small jobs.'
     : 'Bag counts are rounded up — you can\'t buy part of a bag, and the counts above already include 1 spare. Ready-mix is sold by the cubic yard in 0.25 cu yd increments (usually a 1 cu yd minimum); bagged concrete is for small jobs.';
-  last = {bagsRoute, buy80, bag80, buy60, buy40, bag20need, buy20, orderYd, orderM3, orderM3fromYd, exactYd, exactCuft, exactCum, cuft, yd, cum, ptype, dimsTxt, thkTxt, freeze, hot, wasteOn, p, bp, bp20};
+  last = {bagsRoute, buy80, bag80, buy60, buy40, bag20need, buy20, orderYd, orderM3, orderM3fromYd, exactYd, exactCuft, exactCum, cuft, yd, cum, ptype, dimsTxt, thkTxt, freeze, hot, wasteOn, p, bp, bp20, pIsDef, bpDef};
   el('copyPreview').textContent = 'Will copy: ' + copyText();
   el('results').classList.add('show');
 }
@@ -744,11 +800,11 @@ function copyText(){
   if (L.bagsRoute){
     let t;
     if (units === 'm'){
-      t = 'Buy ' + L.buy20 + ' x 20 kg bags of concrete mix (' + (L.buy20 * 20).toLocaleString('en-US') + ' kg total — ' + L.bag20need + ' bags + 1 spare) for a ' + L.dimsTxt + ' ' + L.ptype + ', ' + L.thkTxt + ' thick. Check the MPa rating on the bag — bagged mix is rated 27.6 MPa (4,000 PSI) at 28 days, inside the usual 21–27.6 MPa range.';
-      if (L.bp20 > 0) t += ' Bagged total about $' + m0(L.buy20 * L.bp20) + ' at $' + L.bp20.toFixed(2) + ' per 20 kg bag, before tax and delivery.';
+      t = 'Buy ' + L.buy20 + ' x 20 kg bags of concrete mix (' + (L.buy20 * 20).toLocaleString('en-US') + ' kg total — ' + L.bag20need + ' bags + 1 spare) for a ' + L.dimsTxt + ' ' + ptypeName(L.ptype) + ', ' + L.thkTxt + ' thick. Check the MPa rating on the bag — bagged mix is rated 27.6 MPa (4,000 PSI) at 28 days, inside the usual 21–27.6 MPa range.';
+      if (L.bp20 > 0) t += ' Bagged total about $' + m0(L.buy20 * L.bp20) + ' (in the currency you entered) at $' + L.bp20.toFixed(2) + ' per 20 kg bag, before tax and delivery.';
     } else {
-      t = 'Buy ' + L.buy80 + ' x 80 lb bags of concrete mix (' + (L.buy80 * 80).toLocaleString('en-US') + ' lb total — ' + L.bag80 + ' bags + 1 spare) for a ' + L.dimsTxt + ' ' + L.ptype + ', ' + L.thkTxt + ' thick. Bagged 80 lb mix is rated 4,000 PSI (27.6 MPa) at 28 days, inside the usual 3,000–4,000 PSI range — check the bag.';
-      if (L.bp > 0) t += ' Bagged total about $' + m0(L.buy80 * L.bp) + ' at $' + L.bp.toFixed(2) + ' per bag, before tax and delivery.';
+      t = 'Buy ' + L.buy80 + ' x 80 lb bags of concrete mix (' + (L.buy80 * 80).toLocaleString('en-US') + ' lb total — ' + L.bag80 + ' bags + 1 spare) for a ' + L.dimsTxt + ' ' + ptypeName(L.ptype) + ', ' + L.thkTxt + ' thick. Bagged 80 lb mix is rated 4,000 PSI (27.6 MPa) at 28 days, inside the usual 3,000–4,000 PSI range — check the bag.';
+      if (L.bp > 0) t += ' Bagged total about $' + m0(L.buy80 * L.bp) + (L.bpDef ? ' USD' : '') + ' at $' + L.bp.toFixed(2) + (L.bpDef ? ' USD' : '') + ' per bag' + (L.bpDef ? '' : ' (in the currency you entered)') + ', before tax and delivery.';
     }
     t += L.wasteOn ? ' (Includes 10% waste.)' : ' (No waste added.)';
     return t;
@@ -756,11 +812,11 @@ function copyText(){
   const po = psiOrder(L.ptype, L.freeze);
   let t;
   if (units === 'm'){
-    t = 'Order ' + L.orderM3.toFixed(2) + ' m³ (' + (L.orderM3 / 0.764555).toFixed(2) + ' cu yd) of ready-mix concrete for a ' + L.dimsTxt + ' ' + L.ptype + ', ' + L.thkTxt + ' thick — ' + (po ? po : 'strength as advised by the supplier') + '.';
-    if (L.p > 0) t += ' Estimated material cost about $' + m0(L.orderM3 * L.p) + ' at $' + L.p.toFixed(2) + ' per m³, before delivery and tax.';
+    t = 'Order ' + L.orderM3.toFixed(2) + ' m³ (' + (L.orderM3 / 0.764555).toFixed(2) + ' cu yd) of ready-mix concrete for a ' + L.dimsTxt + ' ' + ptypeName(L.ptype) + ', ' + L.thkTxt + ' thick — ' + (po ? po : 'strength as advised by the supplier') + '.';
+    if (L.p > 0) t += ' Estimated material cost about $' + m0(L.orderM3 * L.p) + (L.pIsDef ? ' USD' : '') + ' at $' + L.p.toFixed(2) + (L.pIsDef ? ' USD' : '') + ' per m³, before delivery and tax.' + (L.pIsDef ? '' : ' (In the currency you entered.)');
   } else {
-    t = 'Order ' + L.orderYd.toFixed(2) + ' cu yd (' + L.orderM3fromYd + ' m³) of ready-mix concrete for a ' + L.dimsTxt + ' ' + L.ptype + ', ' + L.thkTxt + ' thick — ' + (po ? po : 'strength as advised by the supplier') + '.';
-    if (L.p > 0) t += ' Estimated material cost about $' + m0(L.orderYd * L.p) + ' at $' + L.p.toFixed(2) + ' per cu yd, before delivery and tax.';
+    t = 'Order ' + L.orderYd.toFixed(2) + ' cu yd (' + L.orderM3fromYd + ' m³) of ready-mix concrete for a ' + L.dimsTxt + ' ' + ptypeName(L.ptype) + ', ' + L.thkTxt + ' thick — ' + (po ? po : 'strength as advised by the supplier') + '.';
+    if (L.p > 0) t += ' Estimated material cost about $' + m0(L.orderYd * L.p) + (L.pIsDef ? ' USD' : '') + ' at $' + L.p.toFixed(2) + (L.pIsDef ? ' USD' : '') + ' per cu yd, before delivery and tax.' + (L.pIsDef ? '' : ' (In the currency you entered.)');
   }
   t += L.wasteOn ? ' (Includes 10% waste, rounded up to the nearest 0.25 ' + (units === 'm' ? 'm³' : 'cu yd') + '.)' : ' (No waste added.)';
   return t;
@@ -783,6 +839,7 @@ function copyOrder(){
 ['len','wid','dia','thk','price','bagPrice','bag20Price'].forEach(id=>{
   el(id).addEventListener('input', ()=>{
     if (id === 'len' || id === 'wid' || id === 'dia' || id === 'thk') syncDimsFromInputs();
+    if (id === 'thk') updateThkWarn();
     if (el('results').classList.contains('show')) calc();
   });
 });
@@ -794,13 +851,15 @@ el('hot').addEventListener('change', ()=>{
 });
 document.querySelectorAll('input[name="climate"]').forEach(r=>r.addEventListener('change', ()=>{ calc(); }));
 el('ptype').addEventListener('change', ()=>{
-  el('drivewayNote').style.display = el('ptype').value === 'driveway' ? 'block' : 'none';
-  if (el('ptype').value === 'driveway'){
-    if (units === 'ft' ? num('thk') <= 4 : num('thk') <= 10){
-      el('thk').value = units === 'ft' ? 6 : 15;
-      syncDimsFromInputs();
-    }
-  }
+  // The thickness the user typed is never rewritten here: a driveway that
+  // needs 5–6 in gets a warning (updateThkWarn), not a silent change —
+  // silently changing it once moved a $900 quote to $1,350.
+  const t = el('ptype').value;
+  const note = el('drivewayNote');
+  if (t === 'driveway'){ note.style.display = 'block'; note.textContent = 'Driveways that carry vehicles need 5–6 in (13–15 cm) thickness and 4,000 PSI (27.6 MPa) concrete.'; }
+  else if (t === 'garage floor'){ note.style.display = 'block'; note.textContent = 'Garage floors that carry vehicles need 5–6 in (13–15 cm) thickness and 4,000 PSI (27.6 MPa) concrete.'; }
+  else note.style.display = 'none';
+  updateThkWarn();
   if (el('results').classList.contains('show')) calc();
 });
 // Round price fields to 2 decimals on change so no float residue (6.46999979) ever shows.
