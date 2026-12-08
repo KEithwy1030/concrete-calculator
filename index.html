@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BVJ0R6MX4S"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-BVJ0R6MX4S');
+</script>
   <meta name="google-site-verification" content="_TzJS8R0X5cdqI3E9GhXv39p3ehD7FemOH0FxWCYoy4" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -601,6 +609,7 @@ function updateFaq(){
 }
 let last = {};
 function calc(fromButton){
+  if (fromButton && typeof gtag === 'function') { try { gtag('event', 'calculate'); } catch (e) {} }
   // The phone script and copy text must never show a stale order: hide them
   // until a fresh calculation succeeds. This covers first load (static text
   // is an example), the climate gate, and the paused/error state.
