@@ -1,1 +1,32 @@
-{"$schema": "https://openapi.vercel.sh/vercel.json", "cleanUrls": false, "routes": [{"src": "^/$", "dest": "/api/serve?file=index.html&path=%2F"}, {"src": "^/index\\.html$", "dest": "/api/serve?file=index.html&path=%2Findex.html"}, {"src": "^/llms\\.txt$", "dest": "/api/serve?file=llms.txt&path=%2Fllms.txt"}, {"src": "^/robots\\.txt$", "dest": "/api/serve?file=robots.txt&path=%2Frobots.txt"}, {"src": "^/sitemap\\.xml$", "dest": "/api/serve?file=sitemap.xml&path=%2Fsitemap.xml"}, {"handle": "filesystem"}]}
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": false,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ]
+}
